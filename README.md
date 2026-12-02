@@ -1,5 +1,17 @@
 # Stability-guided curation of human HLA-I immunogenicity training labels
 
+## HLA manuscript source data and reproduction
+
+The HLA manuscript reports the EL20→IM30 experiment.
+
+- **Figure and table source data.** The [source-data index](https://github.com/hase62/stability-label-curation/blob/48f77cbcbd0b3ed96c7d6fb71745e9e1ffac516f/manuscript/source_data/index.tsv) maps manuscript items to the published CSVs. Follow the [CPU figure-rendering instructions](https://github.com/hase62/stability-label-curation/blob/48f77cbcbd0b3ed96c7d6fb71745e9e1ffac516f/README.md#render-the-published-figures-on-cpu) to regenerate the figures from those aggregates.
+- **Table 2 recheck from saved scores.** The [Table 2 recheck release](https://github.com/hase62/stability-label-curation/releases/tag/hla-manuscript-recheck-v1) uses saved scores and specified public data to verify all 20 mean paired differences in average precision (AP) and their conditional 95% intervals on CPU. The recheck matched the archived values and requires neither retraining nor new inference.
+- **EL20→IM30 from original inputs.** The [fixed reproduction guide](https://github.com/hase62/stability-label-curation/blob/48f77cbcbd0b3ed96c7d6fb71745e9e1ffac516f/docs/HLA_EL20_IM30_REPRODUCTION.md) documents the input data, environments and analysis steps. An independent run that retrains all 18 model trajectories from a clean checkout and verifies the final numerical results has not been performed.
+
+## Earlier development protocols
+
+The “Training approval remains pending” statement in Task 2.12 refers to that earlier A/B/P proposal.
+
 Task 2.13 adds the optional [source-ID-safe EL loss adapter](docs/EL_STABILITY_LOSS_ADAPTER.md) and portable positive-score sidecar. Engineering tests do not authorize A/B/P training.
 
 Task 2.12 proposes a prospective **EL-positive loss-weighting A/B/P comparison**,
