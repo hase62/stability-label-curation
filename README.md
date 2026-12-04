@@ -29,7 +29,7 @@ Task 2.15M adds [repository-controlled artifact recovery](docs/FRESH_CLONE_RECOV
 - `~/codex/repos`: Git repositories; this project lives in `stability-label-curation/`.
 - `~/codex/runs`: regenerable analysis outputs and run artifacts.
 
-Source data and run artifacts are not stored in Git. Paths should resolve from `$CODEX_ROOT` with fallback `~/codex`; `$CODEX_DATA_ROOT`, `$CODEX_REPOS_ROOT`, and `$CODEX_RUNS_ROOT` may override the respective derived roots.
+Raw source data and run artifacts are stored outside Git. The small manuscript aggregate CSVs are tracked for citation. Paths should resolve from `$CODEX_ROOT` with fallback `~/codex`; `$CODEX_DATA_ROOT`, `$CODEX_REPOS_ROOT`, and `$CODEX_RUNS_ROOT` may override the respective derived roots.
 
 Mac is the primary development and analysis environment. WSL2 with 2 x RTX 4090 is the GPU compute environment. GitHub will synchronize the repository between systems.
 
@@ -333,3 +333,37 @@ installation, transfer and GPU validation are separate execution steps.
 Task 2.11 examines [low-stability EL positives and repeat-detection evidence](docs/EL_POSITIVE_STABILITY_HYPOTHESIS.md).
 `PYTHONPATH=src python3 -m stability_label_curation el-positive-analysis --json` is read-only.
 It uses original EL positives first, preserves labels, and selects no curation rule.
+
+## HLA manuscript reproducibility
+
+The fixed EL20→IM30 raw-input workflow, source manifest, execution environments,
+and figure/table lineage are described in [HLA EL20→IM30 reproducibility](docs/HLA_EL20_IM30_REPRODUCTION.md).
+Use the full commit SHA from the manuscript's code-availability statement or
+delivery report to check out the fixed version (`git switch --detach <full-SHA>`).
+Verify it with `git rev-parse HEAD`. Then follow the
+[environment and execution instructions](docs/HLA_EL20_IM30_REPRODUCTION.md),
+[versioned source manifest](configs/hla_reproduction/sources.json), and
+[output map](configs/hla_reproduction/output_lineage.csv).
+`python3 scripts/hla_reproduction/run.py plan` prints the stage contracts,
+including the independent S9 and S10 branches.
+
+### Render the published figures on CPU
+
+From a checkout of the manuscript version, use a Python environment with
+[the rendering dependencies](configs/hla_reproduction/requirements-render.txt).
+The following command generates Main Figures 1–2 and Supplementary Figures
+S1–S10 as PDFs, plus a figure-to-source map. Choose a new or empty output directory outside the checkout.
+
+```sh
+python3 scripts/hla_reproduction/render_published.py manuscript/source_data ../hla-figures-from-public-csv
+```
+
+The [source index](manuscript/source_data/index.tsv) maps both main tables, all
+12 supplementary tables, the 12 PDFs and the Graphical TOC numerics to the
+published CSVs. Main Table 1 and four absolute-metric figures share
+[one source table](manuscript/source_data/ABSOLUTE_AP_SOURCE.csv).
+Main Table 2 and Main Figure 2 share
+[the paired AP source table](manuscript/source_data/ALL_FIVE_PAIRED_CONTRASTS_AP_SOURCE.csv).
+Display rounding uses the precision of the manuscript item. The CSVs preserve
+the recorded values and any missing historical intervals. The rendering
+command does not need models, row-level scores, training receipts or a GPU.
