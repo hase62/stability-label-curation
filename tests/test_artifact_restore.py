@@ -217,17 +217,20 @@ class RestoreTests(unittest.TestCase):
                     r.restore(a,self.paths,opener=self.client())
                 self.assertFalse(self.paths.project_runs_dir.exists())
 
-    def test_three_persistent_locators_and_original_checkpoint_mapping(self):
-        with patch.dict('os.environ', {}, clear=True):
-            artifacts=r.load_registry()
-        document=r.read_json(Path(r.__file__).resolve().parents[2]/r.REGISTRY)
-        aliases=r.artifact_id_aliases(document, artifacts)
-        ids=('gpu-inputs-23af9966','el-positive-scores-task2-13','bigmhc-windows-checkpoints')
-        for aid in ids:
-            item=artifacts[aliases.get(aid,aid)]
-            self.assertTrue('url' in item['locator'])
-            self.assertFalse('environment_variable' in item['locator'])
-            self.assertTrue(item['locator']['url'].startswith('https://www.dropbox.com/'))
+    def test_private_archives_use_external_locators_and_keep_checkpoint_mapping(self):
+        artifacts = r.load_registry()
+        document = r.read_json(Path(r.__file__).resolve().parents[2] / r.REGISTRY)
+        aliases = r.artifact_id_aliases(document, artifacts)
+        ids = ('gpu-inputs-23af9966', 'el-positive-scores-task2-13', 'bigmhc-windows-checkpoints')
+        variables = (
+            'SLC_ARTIFACT_GPU_INPUTS_URL',
+            'SLC_ARTIFACT_EL_POSITIVE_SCORES_URL',
+            'SLC_ARTIFACT_BIGMHC_WINDOWS_CHECKPOINTS_URL',
+        )
+        for aid, variable in zip(ids, variables, strict=True):
+            locator = artifacts[aliases.get(aid, aid)]['locator']
+            self.assertNotIn('url', locator)
+            self.assertEqual(locator['environment_variable'], variable)
         checkpoint=artifacts[aliases[ids[2]]]
         self.assertEqual(checkpoint['size_bytes'],666954318)
         self.assertEqual(checkpoint['sha256'],'4787ea9b3fea2a42f4b32a15a9b38d3c8453fa6d6187bd48100b4014bb0a4909')

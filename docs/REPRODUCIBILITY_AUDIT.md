@@ -1,9 +1,9 @@
 # Repository-driven reproducibility audit (Task 2.15M)
 
-Task 2.16R update: the prior environment-only Dropbox policy below is historical.
-Owner-approved private-repository locators are now persistent; see the current
-[fresh-clone recovery guide](FRESH_CLONE_RECOVERY.md). Windows checkpoint recovery
-is registered, with actual external restoration pending Z790 verification.
+This historical audit predates the HLA manuscript workflow. For the three
+previously shared archives, use the [local-package recovery guide](FRESH_CLONE_RECOVERY.md).
+The earlier transport evidence and unresolved external restoration checks are
+recorded below.
 
 This audit starts from approved commit `0c3b5cf245c42803854c9139f4c4058cc36f7dbf`.
 It performs transport, cryptographic verification and metadata inventory only. It
@@ -93,20 +93,11 @@ training table. Original source values and paths are preserved.
 
 ## Access and sharing
 
-Authenticated GitHub repository metadata reported `private` during this audit.
-That does not establish permission to redistribute the datasets or publish
-capability-bearing Dropbox links. No complete shared link is committed. Resolve
-these locator references through authorized environment variables:
-
-- `SLC_ARTIFACT_GPU_INPUTS_URL`
-- `SLC_ARTIFACT_EL_POSITIVE_SCORES_URL`
-
-Obtain their values through an approved private channel. Receipts never record
-those values. Authorized access to the private repository and live artifact links
-remains an external prerequisite: the recovery is not unattended without it.
-There are no new uploads. Existing Academic software-license and dataset terms
-remain separate; no new legal determination is made. See the source audits and
-`data_sources.toml` before any redistribution.
+The repository was private during the original audit and is now public.
+The current registry omits the old private locations. Obtain authorized archive
+copies out of band and follow the [local-package procedure](FRESH_CLONE_RECOVERY.md).
+Older Git history may still contain share locations. Revocation is an action for
+the share owner. Academic software-license and dataset terms apply separately.
 
 ## Restore contract
 
@@ -187,7 +178,7 @@ between platforms; CUDA compatibility remains a worker-specific check.
 ## Windows checks after Task 2.14C closes
 
 Do not change or interrupt the active worker. Afterwards fetch the reviewed audit
-commit, configure authorized locator variables privately, and execute the recovery
+commit, place the authenticated packages in local project storage, and execute the recovery
 guide's `status`, `restore` and `verify` commands with an explicit Windows WSL2
 workspace root. No training is required. Run the synthetic restore tests on Linux.
 Verify the original 21 GPU files and the 2 score files, then inventory Windows
