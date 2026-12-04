@@ -10,12 +10,12 @@ The HLA manuscript reports the EL20→IM30 experiment.
 
 ## Earlier development protocols
 
-The “Training approval remains pending” statement in Task 2.12 refers to that earlier A/B/P proposal.
+The protocols below document earlier development work. The manuscript analysis is described in the reproduction section above.
 
 Task 2.13 adds the optional [source-ID-safe EL loss adapter](docs/EL_STABILITY_LOSS_ADAPTER.md) and portable positive-score sidecar. Engineering tests do not authorize A/B/P training.
 
 Task 2.12 proposes a prospective **EL-positive loss-weighting A/B/P comparison**,
-with original EL/IM labels preserved. Training approval remains pending; see
+with original EL/IM labels preserved. See
 [the weighting protocol](docs/EL_POSITIVE_STABILITY_WEIGHTING_PROTOCOL.md).
 This predictive-utility proposal does not establish EL mislabeling or detection reproducibility.
 
