@@ -1,19 +1,20 @@
 # Stability-guided curation of human HLA-I immunogenicity training labels
 
-## HLA manuscript source data and reproduction
+## Study data and reproducibility
 
-The HLA manuscript reports the EL20→IM30 experiment. Choose the workflow that matches the check you want to run.
+The following workflows reproduce results from the EL20→IM30 peptide–HLA half-life weighting study.
 
 - **Figures and tables.** The [source-data index](manuscript/source_data/index.tsv) maps the tables, figures and Graphical TOC to the published aggregates. [Render the published figures on CPU](#render-the-published-figures-on-cpu) to generate Main Figures 1–2 and Supplementary Figures S1–S10.
 - **Table 2 from saved scores.** The [Table 2 recheck release](https://github.com/hase62/stability-label-curation/releases/tag/hla-manuscript-recheck-v1) uses saved scores and specified public inputs to reproduce all 20 mean paired AP differences and their conditional 95% intervals on CPU. This workflow needs neither retraining nor new inference.
+- **Table S13.** The [IMPROVE distance-threshold guide](docs/IMPROVE_DISTANCE_SENSITIVITY.md) describes the aggregate data and CPU reanalysis with saved IM30 scores.
 - **EL20→IM30 from original inputs.** The [execution guide](docs/HLA_EL20_IM30_REPRODUCTION.md) documents the [pinned sources](configs/hla_reproduction/sources.json), environments, training and evaluation, and [output lineage](configs/hla_reproduction/output_lineage.csv). An independent run that retrains all 18 model trajectories from a clean checkout and verifies the final numerical results has not been performed.
 
-### Check out the submission version
+### Check out the study version
 
-Use the submission tag cited in the manuscript. For this version:
+To reproduce the version of record for this analysis, check out the study tag:
 
 ```sh
-git clone --branch hla-submission-v1.0.2 --single-branch https://github.com/hase62/stability-label-curation.git
+git clone --branch el20-im30-v1.0.3 --single-branch https://github.com/hase62/stability-label-curation.git
 cd stability-label-curation
 python3 scripts/hla_reproduction/run.py plan
 ```
@@ -32,7 +33,7 @@ python3 scripts/hla_reproduction/render_published.py manuscript/source_data ../h
 ```
 
 The [source index](manuscript/source_data/index.tsv) maps both main tables, all
-12 supplementary tables, the 12 PDFs and the Graphical TOC numerics to the
+13 supplementary tables, the 12 PDFs and the Graphical TOC numerics to the
 published CSVs. Main Table 1 and four absolute-metric figures share
 [one source table](manuscript/source_data/ABSOLUTE_AP_SOURCE.csv).
 Main Table 2 and Main Figure 2 share

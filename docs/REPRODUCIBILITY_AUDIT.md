@@ -1,6 +1,6 @@
 # Repository-driven reproducibility audit (Task 2.15M)
 
-This historical audit predates the HLA manuscript workflow. For the three
+This historical audit predates the EL20→IM30 study workflow. For the three
 previously shared archives, use the [local-package recovery guide](FRESH_CLONE_RECOVERY.md).
 The earlier transport evidence and unresolved external restoration checks are
 recorded below.

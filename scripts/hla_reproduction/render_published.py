@@ -1,4 +1,4 @@
-"""Render the HLA manuscript's 12 figures from publicly released aggregates."""
+"""Render the study's 12 figures from publicly released aggregates."""
 
 from __future__ import annotations
 

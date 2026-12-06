@@ -1,4 +1,4 @@
-"""Draw HLA manuscript figures from aggregate rows."""
+"""Draw the main study figures from aggregate rows."""
 
 import argparse
 import csv

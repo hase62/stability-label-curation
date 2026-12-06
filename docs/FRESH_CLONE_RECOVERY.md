@@ -1,7 +1,7 @@
 # Archival artifact recovery from local packages
 
-This procedure restores earlier project artifacts. For the HLA manuscript, use
-the [public reproduction workflows](../README.md#hla-manuscript-source-data-and-reproduction).
+This procedure restores earlier project artifacts. For the EL20→IM30 study, use
+the [public reproduction workflows](../README.md#study-data-and-reproducibility).
 
 Use Python 3.11+ and the original archive obtained through an authorized channel.
 Place each archive under the resolved project data directory in
