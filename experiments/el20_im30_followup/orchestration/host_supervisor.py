@@ -158,6 +158,9 @@ def terminal_zip(base,config,root,rows):
                 files["private/predictions/"+p.name]=p
             for p in (attempt/"receipts").glob(f"{key}_*checkpoint.json"):
                 files["lineage/"+p.name]=p
+            for suffix in ("completed","predictions_frozen"):
+                p=attempt/"receipts"/f"{key}_{suffix}.json"
+                files["lineage/"+p.name]=p
             for p in (attempt/"metrics/epochs").glob(f"{key}_*.json"):
                 files["epoch_metrics/"+p.name]=p
             for p in (root/"public_fragment/fits"/key).glob("*"):
@@ -198,6 +201,14 @@ def terminal_zip(base,config,root,rows):
 def supervise(base,root,repo,python):
     config,rows=load_bundle(base)
     with acquire_exclusive(root/"supervisor.lock"):
+        export=root/"export"
+        export.mkdir(exist_ok=True)
+        marker=base/"ReturnRoute.202612070056.id"
+        if (export/marker.name).exists():
+            if sha(export/marker.name)!=sha(marker):
+                raise ValueError("Existing return-route binding differs")
+        else:
+            shutil.copyfile(marker,export/marker.name)
         runtime=read_json(base/config["runtime"])
         gpu_list=devices()
         if len(gpu_list)!=2:

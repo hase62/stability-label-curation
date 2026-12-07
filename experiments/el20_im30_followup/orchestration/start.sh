@@ -39,6 +39,9 @@ then
     echo "Existing supervisor: $root"
     exit 0
 fi
+if [[ "$machine" == WIN_WSL2 ]]; then
+    setsid flock -n "$root/return-relay.lock" "$py" -B -u "$base/code/return_relay.py" "$base" "$root/export" </dev/null >>"$root/return-relay.log" 2>&1 7>&- &
+fi
 pidlog="$root/supervisor.$(date -u +%Y%m%dT%H%M%SZ).log"
 setsid bash -c 'set -e; py=$1; base=$2; root=$3; repo=$4;
     "$py" -B -u "$base/code/host_supervisor.py" "$base" "$root" "$repo" "$py" &&
@@ -50,7 +53,7 @@ for ((i=0; i<45; i++)); do
         tail -25 "$pidlog" >&2
         exit 1
     fi
-    if find "$root/attempts" -name live_train.log -exec grep -m1 -E 'EL batch|IM batch|TM_PASS_COMPLETE' {} \; | head -1 | grep -q .; then
+    if find "$root/attempts" -name live_train.log -exec grep -m1 -E 'EPOCH_COMPLETE|TM_PASS_COMPLETE' {} \; | head -1 | grep -q .; then
         printf 'Training progress observed. %s\n' "$root"
         exit 0
     fi

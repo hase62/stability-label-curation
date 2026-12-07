@@ -19,7 +19,7 @@ if ! command -v gh >/dev/null; then
     chmod 700 "$ready/gh"
     [[ -e "$HOME/.local/bin/gh" ]] || ln -s "$ready/gh" "$HOME/.local/bin/gh"
 fi
-if ! command -v codex >/dev/null; then
+if ! codex login --help 2>/dev/null | grep -q -- --device-auth; then
     [[ -x "$ready/codex" ]] || tar -xOzf "$base/assets/codex-x86_64-unknown-linux-musl.tar.gz" codex-x86_64-unknown-linux-musl > "$ready/codex"
     chmod 700 "$ready/codex"
     [[ -e "$HOME/.local/bin/codex" ]] || ln -s "$ready/codex" "$HOME/.local/bin/codex"
