@@ -116,7 +116,6 @@ def payload(args):
     for item in (host_ready["fence"],):
         copy(args.handoff/item["file"],out/item["file"],item["sha256"])
     copy(args.guide,out/"THREE_HOST_INSTRUCTIONS.md")
-    copy(args.route,out/"ReturnRoute.202612070056.id")
     dump(out/"study.json",dict(batch="202612062305",machine=identity,short="WIN" if identity=="WIN_WSL2" else "SSH",
          assignment=assignment,release=release,release_sha256=sha(out/release),
          runtime="RUNTIME_LOCK.json",runtime_sha256=sha(out/"RUNTIME_LOCK.json"),evaluation_manifest=sha(out/"evaluation/manifest.json"),
@@ -137,7 +136,7 @@ if __name__=="__main__":
         e.add_argument(name,type=Path)
     a=sub.add_parser("worker")
     a.add_argument("machine",choices=("WIN_WSL2","SSH_LINUX"))
-    for name in ("out","public","shared","cut","handoff","assets","wheels","eval","guide","route"):
+    for name in ("out","public","shared","cut","handoff","assets","wheels","eval","guide"):
         a.add_argument(name,type=Path)
     args=p.parse_args()
     os.umask(0o077)

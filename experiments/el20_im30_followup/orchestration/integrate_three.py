@@ -1,4 +1,4 @@
-"""Finish the frozen study from authenticated returned artifacts, without refitting."""
+"""Integrate the public per-fit metric arrays and local COORD predictions."""
 from __future__ import annotations
 
 import argparse
@@ -11,335 +11,354 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import tempfile
-from urllib.request import urlopen
-import zipfile
+import time
 
 from capture_runtime import dump, read_json, sha
-from collect_three import expected_files
+from collect_three import PUBLIC, ROLES, branch_checkout, expected_files, remote_sha
 from coord_cutover import acquire_exclusive
+from distributed_metrics import receipt_id, summarize
+from merge_draws import collect, evaluate
+from local_worker_handoff import author_zip, copy_checked
 
-PUBLIC = "https://github.com/hase62/stability-label-curation"
-EXPERIMENT = "experiments/el20_im30_followup"
-TAG = "el20-im30-all-interventions-v1.0.0"
-
-
-def run(*args, capture=False):
-    return subprocess.run([str(s) for s in args], check=True,
-                          text=True,capture_output=capture)
+RESULTS = "experiments/el20_im30_followup/results"
+COORD = "COORD_WSL2"
 
 
 def csv_rows(path, delimiter=","):
-    with path.open(newline="",encoding="utf-8-sig") as stream:
-        return list(csv.DictReader(stream,delimiter=delimiter))
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f, delimiter=delimiter))
 
 
-def write_scores(path, rows, expected_ids, aliases=None):
-    if [r["source_id"] for r in rows]!=expected_ids or not all(
-        math.isfinite(r["native_logit"]) and 0 <= r["positive_probability"] <= 1 for r in rows
-    ):
-        raise ValueError("Expected exact original score order")
-    with path.open("x") as stream:
-        for i,r in enumerate(rows):
-            if aliases is not None:
-                r={**r,"source_id":aliases[i]}
-            stream.write(json.dumps(r,sort_keys=True,allow_nan=False)+"\n")
-    return sha(path)
+def table(path, rows):
+    with path.open("x", newline="") as f:
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        writer = csv.DictWriter(f, fieldnames=keys, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
-def records(p):
-    return [json.loads(r) for r in p.read_text().splitlines()]
+def status(path, obj):
+    p = path.with_suffix(".pending")
+    p.write_text(json.dumps(obj, sort_keys=True, indent=2)+"\n")
+    p.replace(path)
 
 
-def stage(original, collector, target, aliases, owners):
-    ready=read_json(collector/"ALL_39_INPUTS_READY.json")
-    seal=read_json(original/"preflight/PRETRAINING_PROTOCOL_SEAL.json")
-    root=target/"evaluation"
-    root.mkdir(parents=True)
-    fusion_run="task-2_40-frozen-el-stability-im-evaluation"
-    fusion_copy=root.parent/fusion_run
-    fusion_copy.mkdir()
-    for name in ("prediction_freeze.json","spearmint_native.jsonl","rank_scores.jsonl",
-                 "mix_native.jsonl","fusion_scores.jsonl"):
-        shutil.copyfile(original.parent/fusion_run/name,fusion_copy/name)
-    for path in list(seal["source_hashes"])+list(seal["input_hashes"]):
-        p=root/path
-        p.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(original/path,p)
-    for name in ("cohorts","config","preflight","metrics/historical","metrics/old","reports","logs","scripts"):
-        for f in (original/name).iterdir():
-            p=root/name/f.name
-            p.parent.mkdir(parents=True,exist_ok=True)
-            if (p.exists() or not f.is_file() or f.name=="supervisor_status.json" or
-                name=="logs" and f.name not in ("contract_tests.log","resume_sentinel.log","s13_recheck_with_path.log")):
-                continue
-            shutil.copyfile(f,p)
-    for name in ("DATA_AND_CHECKPOINT_AUDIT.csv","REPLICATION_MATRIX.csv"):
-        shutil.copyfile(original/"metrics"/name,root/"metrics"/name)
-    (root/"handoff").mkdir()
-    (root/"cache").mkdir()
-    (root/"receipts").mkdir()
-    epochs=root/"metrics/epochs"; epochs.mkdir()
-    pred=root/"private/predictions"; pred.mkdir(parents=True)
-    contrib=target/"common_draws"; contrib.mkdir()
-    for host,metadata in ready["returns"].items():
-        (contrib/host).symlink_to(Path(metadata["branch"])/"fits",target_is_directory=True)
-    own=contrib/"COORD_WSL2"; own.mkdir()
-    for r in owners:
-        host=r["owner"]; key=f"{r['arm']}_{r['seed']}"
-        if host=="COORD_WSL2":
-            source=original/"private/predictions"
-            cp=original/"receipts"
-            epoch_dir=original/"metrics/epochs"
-        else:
-            received=Path(ready["returns"][host]["return"])
-            source=received/"private/predictions"
-            cp=received/"lineage"
-            epoch_dir=received/"epoch_metrics"
-        artifact=cp/f"{key}_predictions_frozen.json"
-        receipt=read_json(artifact)
-        if set(receipt)!=expected_files(key):
-            raise ValueError("Expected all four prediction members")
-        out={}
-        for n,entry in receipt.items():
-            cohort=n.removesuffix(".jsonl").rsplit("_",1)[1]
-            mapping=aliases[cohort]
-            if cohort=="IMPROVE" and entry["n"]!=7788 or cohort=="Neo" and entry["n"]!=267:
-                raise ValueError("Unexpected cohort size")
-            p=source/n
-            if sha(p)!=entry["sha256"]:
-                raise ValueError("Raw frozen prediction hash changed")
-            if host=="COORD_WSL2":
-                if [x["source_id"] for x in records(p)]!=mapping["original"]:
-                    raise ValueError("Existing coordinator row order differs")
-                shutil.copyfile(p,pred/n)
-                out[n]=entry
-            else:
-                h=write_scores(pred/n,records(p),mapping["aliases"],mapping["original"])
-                values=mapping["original"]
-                compact=json.dumps(values,sort_keys=True,separators=(",",":"),allow_nan=False)
-                out[n]={**entry,"sha256":h,"ordered_source_ID_hash":hashlib.sha256(compact.encode()).hexdigest()}
-        dump(root/"receipts"/artifact.name,out)
-        done=cp/f"{key}_completed.json"
-        if not done.is_file():
-            raise ValueError("No endpoint completion receipt")
-        shutil.copyfile(done,root/"receipts"/done.name)
-        for p in epoch_dir.glob(f"{key}_*.json"):
-            dest=epochs/p.name
-            if dest.exists():
-                raise ValueError("Duplicated epoch artifact")
-            shutil.copyfile(p,dest)
-    dump(root/"reports/supervisor_status.json",dict(fit_complete=39,last_completed_epoch="All planned endpoints certified",failed=[]))
-    return root,contrib
+def validate_benchmark(bench, contract):
+    expected = {}
+    for name, values in bench.items():
+        cohort = contract["cohorts"][name]
+        assert len(values["ids"]) == len(values["labels"]) == cohort["n"]
+        assert sum(values["labels"]) == cohort["positives"]
+        assert values["frozen_identity_sha256"] == cohort["identity_sha256"]
+        required = {"full", "largest_component_excluded", "A0201"} if name == "IMPROVE" else {"full"}
+        assert set(values["populations"]) == required
+        for pop, scope in values["populations"].items():
+            indices = scope["indices"]
+            assert len(indices) == len(scope["components"]) == len(set(indices))
+            assert all(0 <= i < cohort["n"] for i in indices)
+            for stage in ("EL20", "IM30"):
+                key = f"{name}__{pop}__{stage}"
+                expected[key] = dict(cohort=name, population=pop, stage=stage, n=len(indices),
+                    positive=sum(values["labels"][i] for i in indices), columns=["AP","AUROC"],
+                    ordered_cohort_sha256=cohort["identity_sha256"], draws_sha256=scope["draws_sha256"])
+    return expected
 
 
-def compare_independent(root, target, mapping, bench, manifest, public_source, python):
-    # Run per-fit metrics on the same projected row identifiers as the worker code.
-    code=Path(__file__).parent
-    from distributed_metrics import summarize
-    native=Path(read_json(root/"config/workspace.json")["parent_run"])
-    own=target/"common_draws/COORD_WSL2"
-    for row in manifest:
-        if row["owner"]!="COORD_WSL2":
-            continue
-        a,s=row["arm"],int(row["seed"])
-        key=f"{a}_{s}"
-        with tempfile.TemporaryDirectory(dir=target) as t:
-            b=Path(t)
-            for n in expected_files(key):
-                cohort=n.removesuffix(".jsonl").rsplit("_",1)[1]
-                alias=mapping[cohort]
-                write_scores(b/n,records(root/"private/predictions"/n),alias["original"],alias["aliases"])
-            summarize(bench,b,a,s,own/key)
-    for seed in (42,123,456):
-        with tempfile.TemporaryDirectory(dir=target) as t:
-            b=Path(t)
-            for r in csv_rows(native/"metrics/FINAL_PREDICTION_MANIFEST.csv"):
-                if r["arm"]!="A" or int(r["seed"])!=seed:
-                    continue
-                p=native/r["path_reference"]
-                if sha(p)!=r["SHA256"]:
-                    raise ValueError("Baseline reference bytes changed")
-                alias=mapping[r["cohort"]]
-                n=f"A_{seed}_{r['stage']}_{r['cohort']}.jsonl"
-                write_scores(b/n,records(p),alias["original"],alias["aliases"])
-            summarize(bench,b,"A",seed,own/f"A_{seed}")
-    other=target/"CROSS_HOST_PAIRED_BOOTSTRAP.csv"
-    run(python,"-B",code/"merge_draws.py",target/"common_draws",public_source/"FROZEN_CONTRACT.json",
-        public_source/"OWNERSHIP.tsv",other)
-    central={(r["cohort"],r["population"],r["stage"],r["contrast"],r["metric"]):r
-             for r in csv_rows(root/"metrics/new/PAIRED_BOOTSTRAP.csv")}
-    differences=[]
-    for r in csv_rows(other):
-        cohort,pop,stage=r["population"].split("__")
-        c=central[cohort,pop,stage,r["contrast"],r["metric"]]
-        if c["valid_draws"]!=r["valid_draws"] or c["attempts"]!=r["attempts"]:
-            raise ValueError("Draw validity differs in independent CPU checks")
-        for new,old in (("delta","mean_delta"),("lower_95","lower_95"),("upper_95","upper_95")):
-            error=abs(float(c[old])-float(r[new]))
-            differences.append(error)
-            if error>1e-12:
-                raise ValueError("Distributed intervals disagree with frozen score-level implementation")
-    dump(target/"PAIRED_CROSSCHECK.json",dict(status="PASS",values=len(differences),max_abs=max(differences)))
+def validate_result_fits(fits, expected, assignments):
+    for key, (host, rows, arrays) in fits.items():
+        if assignments.get(key) != host or set(rows) != set(expected):
+            raise ValueError(f"Incorrect owner or population coverage for {key}")
+        for name, wanted in expected.items():
+            row = rows[name]
+            if any(row[field] != v for field, v in wanted.items()):
+                raise ValueError(f"Frozen cohort or draw signature differs for {key}, {name}")
+            if set(row["point"]) != {"AP", "AUROC", "PPV10", "PPV20"}:
+                raise ValueError(f"Point metric columns differ for {key}")
+            if any(v is None or not math.isfinite(v) or not 0 <= v <= 1 for v in row["point"].values()):
+                raise ValueError(f"Invalid point statistic for {key}")
+            vec = arrays[name]
+            if ((vec < -1e-12) | (vec > 1+1e-12)).any():
+                raise ValueError(f"Invalid saved draws for {key}")
 
 
-def archive(path, inventory):
-    digest={n:sha(p) for n,p in inventory.items()}
-    with zipfile.ZipFile(path,"x",zipfile.ZIP_DEFLATED,compresslevel=6) as bundle:
-        for name,p in sorted(inventory.items()):
-            bundle.write(p,name)
-        bundle.writestr("SHA256SUMS.txt","".join(f"{h}  {n}\n" for n,h in sorted(digest.items())))
-    with tempfile.TemporaryDirectory(dir=path.parent) as t,zipfile.ZipFile(path) as bundle:
-        assert bundle.testzip() is None and set(bundle.namelist())==set(digest)|{"SHA256SUMS.txt"}
-        bundle.extractall(t)
-        if any(sha(Path(t)/n)!=h for n,h in digest.items()):
-            raise ValueError("Archive verification failed")
-    return {"bytes":path.stat().st_size,"sha256":sha(path),"files":len(inventory)+1}
-
-
-def publish_and_deliver(a, root, target, public_source, owners):
-    bundles=root/"handoff/final"
-    excel=target/"public_release"
-    excel.mkdir()
-    for folder in ("metrics","figures","historical"):
-        dest=excel/folder
-        dest.mkdir()
-        for p in (bundles/folder).iterdir():
-            if p.suffix in (".csv",".pdf"):
-                if p.suffix==".csv":
-                    with p.open(newline="",encoding="utf-8-sig") as f:
-                        header=set(next(csv.reader(f)))
-                    if header&{"peptide","patient","sample","source_id","label","positive_probability"}:
-                        raise ValueError("Private columns detected in publication")
-                shutil.copyfile(p,dest/p.name)
-    for n in ("REPLICATION_FINAL_STATUS.csv","BLOCKS_AND_DEVIATIONS.csv","MANUSCRIPT_MATERIALS_EN.md","REPORT_JA.md"):
-        shutil.copyfile(bundles/n,excel/n)
-    for n in ("CROSS_HOST_PAIRED_BOOTSTRAP.csv","PAIRED_CROSSCHECK.json"):
-        shutil.copyfile(target/n,excel/n)
-    index=[]
-    for p in sorted((excel/"figures").glob("*.pdf")):
-        src="FOREST_AP_SOURCE.csv" if p.name.startswith("FOREST") else "LEARNING_CURVES_SOURCE.csv"
-        index.append((p.name,src))
-    with (excel/"FIGURES.tsv").open("x") as stream:
-        stream.write("figure\tsource_csv\n"+"".join(f"figures/{p}\tfigures/{s}\n" for p,s in index))
-    checkout=target/"public_main"
-    run("git","clone","--quiet",PUBLIC+".git",checkout)
-    work=checkout/EXPERIMENT/"results"
-    shutil.copytree(excel,work)
-    readme=checkout/EXPERIMENT/"README.md"
-    with readme.open("a") as f:
-        f.write("\n## Completed results\n\n[Aggregate tables and intervals](results/metrics/PAIRED_BOOTSTRAP.csv), "
-                "[figure index and source tables](results/FIGURES.tsv), and "
-                "[independent paired CPU reconciliation](results/PAIRED_CROSSCHECK.json).\n")
-    uid=run("gh","api","user","--jq",".id",capture=True).stdout.strip()
-    cmd=["git","-C",checkout,"-c","user.name=hase62","-c",f"user.email={uid}+hase62@users.noreply.github.com"]
-    run(*cmd,"add","-f",work)
-    run(*cmd,"add",readme)
-    run(*cmd,"diff","--cached","--check")
-    run(*cmd,"commit","-m","Publish integrated EL20 IM30 intervention results")
-    commit=run(*cmd,"rev-parse","HEAD",capture=True).stdout.strip()
-    tag=TAG
-    for revision in range(20):
-        tag=TAG if not revision else f"el20-im30-all-interventions-v1.0.{revision}"
-        if not run(*cmd,"ls-remote","origin",f"refs/tags/{tag}",capture=True).stdout:
-            break
+def local_predictions(run, parent, arm, seed):
+    prefix = f"{arm}_{seed}"
+    if arm == "A":
+        entries = {f"A_{seed}_{r['stage']}_{r['cohort']}.jsonl":
+                   (parent/r["path_reference"], r["SHA256"], None)
+                   for r in csv_rows(parent/"metrics/FINAL_PREDICTION_MANIFEST.csv")
+                   if r["arm"] == "A" and int(r["seed"]) == seed}
     else:
-        raise ValueError("No unused publication tag")
-    run(*cmd,"tag","-a",tag,"-m","Frozen three-host EL20 IM30 comparison")
-    run(*cmd,"-c","credential.helper=","-c","credential.helper=!gh auth git-credential",
-        "push","--atomic","origin","HEAD:refs/heads/main",f"refs/tags/{tag}")
-    ref=run(*cmd,"ls-remote","origin",f"refs/tags/{tag}^{{}}",capture=True).stdout.split()
-    if ref[0]!=commit:
-        raise ValueError("The public Git tag does not resolve to the final commit")
-    base=f"https://raw.githubusercontent.com/hase62/stability-label-curation/{commit}/{EXPERIMENT}"
-    for p in (readme,work/"FIGURES.tsv",work/"metrics/PAIRED_BOOTSTRAP.csv"):
-        url=f"{base}/{p.relative_to(checkout/EXPERIMENT).as_posix()}"
-        with urlopen(url,timeout=40) as response:
-            if hashlib.sha256(response.read()).hexdigest()!=sha(p):
-                raise ValueError("Anonymous public artifact differs")
-    release_asset=target/"EL20_IM30_Results_and_Recheck.zip"
-    public_inventory={p.relative_to(excel).as_posix():p for p in excel.rglob("*") if p.is_file()}
-    for directory,names in ((public_source/"orchestration",("distributed_metrics.py","merge_draws.py")),
-                            (public_source,("README.md","OWNERSHIP.tsv","FROZEN_CONTRACT.json"))):
-        for n in names:
-            public_inventory["reproduction/"+n]=directory/n
-    for host in ("WIN_WSL2","SSH_LINUX","COORD_WSL2"):
-        for p in (target/"common_draws"/host).glob("*/*"):
-            if p.name in ("metrics.json","draw_metrics.npz"):
-                public_inventory[f"returns/{host}/{p.parent.name}/{p.name}"]=p
-    proof=archive(release_asset,public_inventory)
-    tag_url=f"{PUBLIC}/tree/{tag}"
-    release_url=f"{PUBLIC}/releases/tag/{tag}"
-    direct=f"{PUBLIC}/releases/download/{tag}/{release_asset.name}"
-    run("gh","release","create",tag,release_asset,"--repo","hase62/stability-label-curation",
-        "--verify-tag","--title",f"EL20→IM30 follow-up {tag}","--notes",
-        f"Frozen commit: {commit}\n\nAsset SHA-256: {proof['sha256']}\n\nThe asset contains aggregates, per-fit metric draws, and a paired recheck procedure. See the versioned reproduction guide for controlled inputs.")
-    with urlopen(direct,timeout=120) as response:
-        release_hash=hashlib.file_digest(response,"sha256").hexdigest()
-    if release_hash!=proof["sha256"]:
-        raise ValueError("Anonymous release asset differs")
-    stamp=datetime.now(timezone(timedelta(hours=9))).strftime("%Y%m%d%H%M")
-    result=a.downloads/f"Paper_Result.{stamp}"
-    result.mkdir()
-    url_file=target/"PUBLIC_TAG.md"
-    url_file.write_text(f"# Frozen published follow-up\n\n- Commit: `{commit}`\n- Tag: {tag_url}\n"
-                        f"- Release: {release_url}\n- Asset SHA-256: `{proof['sha256']}`\n")
-    delivered={}
-    for host,short in (("COORD_WSL2","COORD"),("WIN_WSL2","WIN"),("SSH_LINUX","SSH")):
-        path=target/f"Paper_{short}.{stamp}.zip"
-        inventory={"PUBLIC_TAG.md":url_file}
-        if short=="COORD":
-            inventory.update({p.relative_to(excel).as_posix():p for p in excel.rglob("*") if p.is_file()})
-            inventory["author_original/"+a.manuscript.name]=a.manuscript
-        else:
-            branch=Path(read_json(a.collector/"ALL_39_INPUTS_READY.json")["returns"][host]["branch"])
-            inventory["FETCHED_RESULT_MANIFEST.json"]=branch/"FETCHED.json"
-        inventory["OWNERSHIP.tsv"]=public_source/"OWNERSHIP.tsv"
-        select=target/f"{short}_METRICS_BY_SEED.csv"
-        keys={(r["arm"],r["seed"]) for r in owners if r["owner"]==host}
-        rows=[r for r in csv_rows(root/"metrics/new/MATCHED_METRICS_BY_SEED.csv") if (r["arm"],r["seed"]) in keys]
-        with select.open("x",newline="") as f:
-            w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator="\n")
-            w.writeheader();w.writerows(rows)
-        inventory["HOST_METRICS_BY_SEED.csv"]=select
-        item=archive(path,inventory)
-        dest=result/path.name
-        shutil.copyfile(path,dest)
-        assert sha(dest)==item["sha256"]
-        with zipfile.ZipFile(dest) as z:
-            assert z.testzip() is None
-        delivered[short]={**item,"name":dest.name}
-    dump(target/"PUBLICATION_AND_PAPER_VERIFICATION.json",dict(commit=commit,tag=tag,tag_url=tag_url,
-        release_url=release_url,asset_url=direct,release_sha256=release_hash,downloads=str(result),papers=delivered))
+        receipt = read_json(run/"receipts"/f"{prefix}_predictions_frozen.json")
+        entries = {name:(run/"private/predictions"/name, row["sha256"], row) for name,row in receipt.items()}
+    if set(entries) != expected_files(prefix):
+        raise ValueError(f"Missing/extra local score output for {prefix}")
+    return entries
+
+
+def local_summary(run, parent, arm, seed, bench, mapping, out):
+    entries = local_predictions(run, parent, arm, seed)
+    if (out/"SOURCE_HASHES.json").is_file():
+        if read_json(out/"SOURCE_HASHES.json") != {name:h for name,(_,h,_) in entries.items()}:
+            raise ValueError(f"Local frozen score receipt changed for {arm} {seed}")
+        return
+    with tempfile.TemporaryDirectory(prefix=".local-", dir=out.parent) as tmp:
+        root = Path(tmp)
+        for name, (src, digest, record) in entries.items():
+            key = name.removesuffix(".jsonl").rsplit("_",1)[1]
+            m = mapping[key]
+            if sha(src) != digest:
+                raise ValueError(f"Existing score hash differs for {name}")
+            if record and (record["ordered_source_ID_hash"] != receipt_id(m["original"]) or record["outcomes_accessed"]):
+                raise ValueError(f"Existing score receipt row order or boundary differs for {name}")
+            rows = [json.loads(r) for r in src.read_text().splitlines()]
+            if [r["source_id"] for r in rows] != m["original"] or len(m["aliases"]) != len(rows):
+                raise ValueError(f"Local row order differs for {name}")
+            with (root/name).open("x") as stream:
+                for row, alias in zip(rows, m["aliases"], strict=True):
+                    stream.write(json.dumps({**row,"source_id":alias}, sort_keys=True, allow_nan=False)+"\n")
+        summarizes = root/"summaries"
+        summarize(bench, root, arm, seed, summarizes)
+        dump(summarizes/"SOURCE_HASHES.json", {name:h for name,(_,h,_) in entries.items()})
+        summarizes.rename(out)
+
+
+def evaluate_and_render(code, target, artifacts, fits, provenance, renderer):
+    folder = target/"REPORT"
+    folder.mkdir()
+    evaluate(artifacts, code/"FROZEN_CONTRACT.json", code/"OWNERSHIP.tsv", folder/"PAIRED_BOOTSTRAP.csv")
+    rows = []
+    for (arm, seed), (host, populations, _) in sorted(fits.items()):
+        for p in populations.values():
+            rows.append(dict(arm=arm, seed=seed, host=host, cohort=p["cohort"],
+                        population=p["population"], stage=p["stage"], n=p["n"], positive=p["positive"], **p["point"]))
+    table(folder/"MATCHED_METRICS_BY_SEED.csv", rows)
+    shutil.copyfile(code/"OWNERSHIP.tsv", folder/"OWNERSHIP.tsv")
+    dump(folder/"VERIFIED_BRANCH_INPUTS.json", provenance)
+    p = csv_rows(folder/"PAIRED_BOOTSTRAP.csv")
+    source = []
+    for r in p:
+        cohort, population, stage = r["population"].split("__")
+        if r["metric"] == "AP" and (population == "full" or (population == "A0201" and r["contrast"] == "T-P")):
+            source.append({**r, "cohort":cohort, "population":population, "stage":stage})
+    table(folder/"FOREST_AP_SOURCE.csv",source)
+    curve_rows = []
+    for host, entry in provenance["branches"].items():
+        branch = "WIN" if host == "WIN_WSL2" else "SSH"
+        path = target/"remote"/branch/entry["commit"]/"LEARNING_CURVES.csv"
+        if path.is_file():
+            allowed = {(arm,str(seed)) for (arm,seed),(owner,_,_) in fits.items() if owner==host}
+            for r in csv_rows(path):
+                if set(r)!={"arm","seed","stage","epoch","train_update_BCE","validation_AP",
+                   "validation_AUROC","macro_HLA_AP","IM_full_fit_BCE","weighted_BCE","wall_seconds"}:
+                    raise ValueError(f"Unexpected public epoch fields from {host}")
+                if (r["arm"],r["seed"]) not in allowed:
+                    raise ValueError(f"Unexpected public epoch key from {host}")
+                for key,value in r.items():
+                    if key not in {"arm","stage"} and value and not math.isfinite(float(value)):
+                        raise ValueError(f"Unexpected public epoch value from {host}")
+                if r["stage"] not in {"EL","IM","TM","Tm"}:
+                    raise ValueError(f"Unexpected public epoch stage from {host}")
+                curve_rows.append({"host":host,**r})
+    if curve_rows:
+        table(folder/"WORKER_LEARNING_CURVES_SOURCE.csv",curve_rows)
+    if renderer is not None:
+        subprocess.run([str(renderer),"-B",str(Path(__file__).with_name("plot_light_results.py")),str(folder)],
+                       check=True,env=dict(os.environ,MPLBACKEND="Agg"))
+    links = ["# Three-host aggregate results", "",
+             "AP and AUROC contrasts pair seeds and use 10,000 common component draws.",
+             "The intervals are conditional on these trained fits and the frozen evaluation cohorts.",
+             "", "- `MATCHED_METRICS_BY_SEED.csv` contains the point estimates.",
+             "- `PAIRED_BOOTSTRAP.csv` contains the paired mean contrasts and intervals.",
+             "- `FOREST_AP_SOURCE.csv` is the figure source.",
+             "- `VERIFIED_BRANCH_INPUTS.json` pins both result branches and their metric artifact hashes.",
+             "", "Row-level scores, checkpoints and local author archives remain in the originating machines."]
+    (folder/"README.md").write_text("\n".join(links)+"\n")
+    return folder
+
+
+def git_command(*args, cwd=None, output=False):
+    return subprocess.run(["git",*map(str,args)], cwd=cwd, check=True, text=True, capture_output=output).stdout
+
+
+def publish(folder, target, provenance, url):
+    checkout = target/"public_main"
+    if not checkout.exists():
+        git_command("clone","--quiet","--depth","1","--branch","main",url,checkout)
+    dest = checkout/RESULTS
+    if not dest.exists():
+        shutil.copytree(folder, dest)
+    for p in folder.iterdir():
+        if sha(p) != sha(dest/p.name):
+            raise ValueError("Staged publication differs from validated results")
+    for role, rec in provenance["branches"].items():
+        if remote_sha(url,rec["ref"]) != rec["commit"]:
+            raise ValueError(f"{role} advanced after validation. Rebind the result snapshot before publication.")
+    uid = subprocess.check_output(["gh","api","user","--jq",".id"], text=True).strip()
+    identity = ["-c","user.name=hase62","-c",f"user.email={uid}+hase62@users.noreply.github.com"]
+    git_command("add","-f","--",RESULTS,cwd=checkout)
+    git_command("diff","--cached","--check",cwd=checkout)
+    if git_command("diff","--cached","--name-only",cwd=checkout,output=True).strip():
+        git_command(*identity,"commit","-m","Integrate three-host common-draw EL20 IM30 results",cwd=checkout)
+    commit = git_command("rev-parse","HEAD",cwd=checkout,output=True).strip()
+    target_tag = "el20-im30-all-interventions-v1.0.0"
+    existing = remote_sha(url,f"refs/tags/{target_tag}^{{}}")
+    if existing not in (None,commit):
+        raise ValueError("The proposed publication tag already points to another result")
+    args = ["push","--atomic","origin","HEAD:refs/heads/main"]
+    if existing is None:
+        git_command(*identity,"tag","-a",target_tag,"-m","Three-host matched EL20 IM30 results",cwd=checkout)
+        args.append(f"refs/tags/{target_tag}")
+    git_command("-c","credential.helper=","-c","credential.helper=!gh auth git-credential",*args,cwd=checkout)
+    if remote_sha(url,f"refs/tags/{target_tag}^{{}}") != commit:
+        raise ValueError("Publication tag does not resolve to the checked results")
+    if remote_sha(url,"refs/heads/main") != commit:
+        raise ValueError("Published main SHA differs")
+    return commit
+
+
+def safe_inventory(path, host):
+    import re
+    data = read_json(path)
+    if data["machine"] != host:
+        raise ValueError("Worker archive inventory owner differs")
+    files = []
+    role = "WIN" if host == "WIN_WSL2" else "SSH"
+    for record in data["files"]:
+        name, n, digest = (record[k] for k in ("downloads_relative_path","bytes","sha256"))
+        pattern = rf"Paper_Result\.(\d{{12}})/(?:Paper|Return)_{role}\.\1\.zip"
+        if (not re.fullmatch(pattern,name) or not re.fullmatch("[0-9a-f]{64}",digest)
+                or not isinstance(n,int) or n <= 0):
+            raise ValueError("Unexpected private archive inventory form")
+        files.append(dict(downloads_relative_path=name,bytes=n,sha256=digest))
+    return files
+
+
+def save_author(destination, folder, manuscript, commit):
+    date = datetime.now(timezone(timedelta(hours=9))).strftime("%Y%m%d%H%M")
+    place = destination/f"Paper_Result.{date}"
+    place.mkdir(parents=True,exist_ok=False)
+    origin = folder.parent/"PUBLIC_RESULT.md"
+    origin.write_text(f"# Public aggregate result\n\nhttps://github.com/hase62/stability-label-curation/tree/{commit}/{RESULTS}\n"
+                      "\nhttps://github.com/hase62/stability-label-curation/tree/el20-im30-all-interventions-v1.0.0\n")
+    items = {p.name:p for p in folder.iterdir() if p.is_file()}
+    items[origin.name]=origin
+    if manuscript is not None:
+        if sha(manuscript)!="390237974c0795e32474d4c6fa7231535da4eae0998ccfbb06e01ae7cce564e6":
+            raise ValueError("Original author manuscript hash differs")
+        items["author_original/"+manuscript.name]=manuscript
+    artifact = folder.parent/f"Paper_COORD.{date}.zip"
+    author_zip(artifact,items)
+    digest = sha(artifact)
+    copy_checked(artifact,place/artifact.name,digest)
+    dump(place/"LOCAL_ARTIFACT_INVENTORY.json",dict(name=artifact.name,bytes=artifact.stat().st_size,sha256=digest))
+    return place/artifact.name
+
+
+def cycle(a, contract, ownership, release, mapping, expected, work):
+    provenance = {"branches":{}, "missing":{}, "local_complete":[], "checked_utc":datetime.now(timezone.utc).isoformat()}
+    combined = work/"fits"
+    combined.mkdir(exist_ok=True)
+    coord = combined/COORD
+    coord.mkdir(exist_ok=True)
+    for key, host in ownership.items():
+        if host != COORD:
+            continue
+        arm, seed = key
+        prefix = f"{arm}_{seed}"
+        if arm != "A" and not all(
+            (a.run/"receipts"/f"{prefix}_{suffix}.json").is_file()
+            for suffix in ("completed","predictions_frozen")
+        ):
+            provenance["missing"].setdefault(COORD,[]).append(prefix)
+            continue
+        local_summary(a.run,a.parent,arm,seed,a.bench,mapping,coord/prefix)
+        provenance["local_complete"].append(prefix)
+    for role, host in ROLES.items():
+        names = {f"{arm}_{seed}" for (arm,seed), machine in ownership.items() if machine==host}
+        try:
+            cached = branch_checkout(work/"remote",role,names,release["protocol_sha256"],
+                release["ownership_matrix"]["sha256"],sha(a.release),url=a.origin)
+            if cached is None:
+                provenance["missing"][host] = sorted(names)
+                continue
+            receipt = read_json(cached/"FETCHED.json")
+            rec = dict(commit=receipt["commit"],ref=receipt["ref"],artifacts=receipt["artifacts"])
+            if (cached/"LOCAL_ARTIFACT_INVENTORY.json").is_file():
+                rec["local_artifacts"] = safe_inventory(cached/"LOCAL_ARTIFACT_INVENTORY.json",host)
+            provenance["branches"][host] = rec
+            for optional in ("LOCAL_ARTIFACT_INVENTORY.json","LEARNING_CURVES.csv"):
+                if (cached/optional).is_file() and sha(cached/optional)!=receipt["artifacts"][optional]["sha256"]:
+                    raise ValueError(f"Cached {optional} differs")
+            resolved = {p.name for p in (cached/"fits").glob("*")}
+            if not resolved <= names:
+                raise ValueError("Unexpected or duplicate result prefix")
+            if resolved != names:
+                provenance["missing"][host] = sorted(names-resolved)
+                continue
+            link = combined/host
+            expected_dir = cached/"fits"
+            if link.is_symlink() and link.resolve()!=expected_dir.resolve():
+                link.unlink()
+            if not link.is_symlink():
+                link.symlink_to(expected_dir, target_is_directory=True)
+        except (ValueError, KeyError, OSError, subprocess.SubprocessError) as e:
+            provenance["missing"][host] = sorted(names)
+            provenance.setdefault("blockers",{})[host] = str(e)
+    status(work/"STATUS.json",provenance)
+    if provenance["missing"]:
+        return None
+    metrics = collect(combined)
+    if set(metrics)!=set(ownership):
+        raise ValueError("Integrated fit IDs do not match the complete frozen queue plus references")
+    validate_result_fits(metrics,expected,ownership)
+    return combined,metrics,provenance
 
 
 def main(a):
-    seal=read_json(a.run/"preflight/PRETRAINING_PROTOCOL_SEAL.json")
-    public_source=a.code
-    if sha(a.manuscript)!="390237974c0795e32474d4c6fa7231535da4eae0998ccfbb06e01ae7cce564e6":
-        raise ValueError("Unexpected original author manuscript")
-    if sha(a.run/"config/02_EXPERIMENT_CONTRACT.json")!=seal["contract_sha256"]:
-        raise ValueError("The run no longer matches the frozen scientific contract")
-    a.target.mkdir(parents=True,exist_ok=True)
-    with acquire_exclusive(a.target/"integration.lock"):
-        owners=csv_rows(public_source/"OWNERSHIP.tsv","\t")
-        mapped=read_json(a.aliases)
-        root,contrib=stage(a.run,a.collector,a.target,mapped,owners)
-        run(a.cpu,"-B","-u",root/"scripts/evaluate_followup.py","--mode","new")
-        if read_json(root/"metrics/new/EVALUATION_RECEIPT.json")["new_fits_evaluated"]!=39:
-            raise ValueError("Evaluation did not cover 39 exact keys")
-        compare_independent(root,a.target,mapped,a.bench,owners,public_source,sys.executable)
-        render_dump=a.target/"render_export"; render_dump.mkdir()
-        run(a.renderer,"-B","-u","-c",
-            "import sys;sys.path.insert(0,sys.argv[1]);import finalize_followup as f;"
-            "f.W['windows_output_folder']=sys.argv[2];f.assemble('final')",
-            root/"scripts",render_dump)
-        publish_and_deliver(a,root,a.target,public_source,owners)
+    contract = read_json(a.code/"FROZEN_CONTRACT.json")
+    release = read_json(a.release)
+    if (sha(a.code/"OWNERSHIP.tsv") != release["ownership_matrix"]["sha256"] or
+            sha(a.code/"FROZEN_CONTRACT.json") != release["protocol_sha256"]):
+        raise ValueError("Frozen dispatch code differs from authoritative SHA")
+    rows = csv_rows(a.code/"OWNERSHIP.tsv","\t")
+    ownership = {(r["arm"],int(r["seed"])):r["owner"] for r in rows}
+    if len(rows)!=39 or len(ownership)!=39 or set(ownership)!={tuple(row) for row in contract["queue"]}:
+        raise ValueError("Expected 39 unique assigned keys")
+    for host, count in ((COORD,9),("WIN_WSL2",15),("SSH_LINUX",15)):
+        if list(ownership.values()).count(host)!=count:
+            raise ValueError(f"Wrong assignment count for {host}")
+    ownership.update({("A",s):COORD for s in contract["seeds"]})
+    mapping = read_json(a.aliases)
+    bench = read_json(a.bench)
+    expected = validate_benchmark(bench,contract)
+    a.work.mkdir(parents=True,exist_ok=True)
+    with acquire_exclusive(a.work/"github-only.lock"):
+        while True:
+            response = cycle(a,contract,ownership,release,mapping,expected,a.work)
+            if response is not None:
+                matrices, fits, provenance = response
+                folder = evaluate_and_render(a.code,a.work,matrices,fits,provenance,a.renderer)
+                if a.publish:
+                    head = publish(folder,a.work,provenance,a.origin)
+                    author = save_author(a.downloads,folder,a.manuscript,head) if a.downloads else None
+                    status(a.work/"PUBLICATION.json",dict(main_sha=head,path=RESULTS,
+                        author_zip=str(author) if author else None, bytes=author.stat().st_size if author else None,
+                        sha256=sha(author) if author else None))
+                return
+            if a.once:
+                return
+            time.sleep(60)
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser()
-    for n in ("run","collector","code","aliases","bench","cpu","renderer","manuscript","downloads","target"):
-        p.add_argument(n,type=Path)
+    p = argparse.ArgumentParser()
+    for name in ("run","parent","code","release","aliases","bench","work"):
+        p.add_argument(name,type=lambda v:Path(v).resolve())
+    p.add_argument("--origin",default=PUBLIC)
+    for name in ("renderer","downloads","manuscript"):
+        p.add_argument(f"--{name}",type=Path)
+    p.add_argument("--once",action="store_true")
+    p.add_argument("--publish",action="store_true")
     main(p.parse_args())

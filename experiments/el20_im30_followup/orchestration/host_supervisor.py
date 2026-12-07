@@ -186,9 +186,6 @@ def terminal_zip(base,config,root,rows):
     staged=side.with_suffix(".pending")
     staged.write_text(f"{sha(output)}  {output.name}\n")
     staged.rename(side)
-    route=base/"ReturnRoute.202612070056.id"
-    if route.is_file():
-        shutil.copyfile(route,export/route.name)
     public=root/"public_fragment"
     compact=[]
     for row in status:
@@ -203,12 +200,6 @@ def supervise(base,root,repo,python):
     with acquire_exclusive(root/"supervisor.lock"):
         export=root/"export"
         export.mkdir(exist_ok=True)
-        marker=base/"ReturnRoute.202612070056.id"
-        if (export/marker.name).exists():
-            if sha(export/marker.name)!=sha(marker):
-                raise ValueError("Existing return-route binding differs")
-        else:
-            shutil.copyfile(marker,export/marker.name)
         runtime=read_json(base/config["runtime"])
         gpu_list=devices()
         if len(gpu_list)!=2:

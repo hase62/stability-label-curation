@@ -39,13 +39,12 @@ then
     echo "Existing supervisor: $root"
     exit 0
 fi
-if [[ "$machine" == WIN_WSL2 ]]; then
-    setsid flock -n "$root/return-relay.lock" "$py" -B -u "$base/code/return_relay.py" "$base" "$root/export" </dev/null >>"$root/return-relay.log" 2>&1 7>&- &
-fi
 pidlog="$root/supervisor.$(date -u +%Y%m%dT%H%M%SZ).log"
 setsid bash -c 'set -e; py=$1; base=$2; root=$3; repo=$4;
-    "$py" -B -u "$base/code/host_supervisor.py" "$base" "$root" "$repo" "$py" &&
-    bash "$base/publish_worker_results.sh" "$base" "$root"' bash "$py" "$base" "$root" "$repo" </dev/null >"$pidlog" 2>&1 7>&- &
+    "$py" -B -u "$base/code/host_supervisor.py" "$base" "$root" "$repo" "$py"
+    bash "$base/publish_worker_results.sh" "$base" "$root" || :
+    role=$("$py" -B -c "import json; print(json.load(open(\"study.json\"))[\"short\"])")
+    exec "$py" -B -u "$base/code/local_worker_handoff.py" "$role" "$root" --watch --publish' bash "$py" "$base" "$root" "$repo" </dev/null >"$pidlog" 2>&1 7>&- &
 pid=$!
 printf '%s\n' "$pid" > "$root/dispatch.pid"
 for ((i=0; i<45; i++)); do
