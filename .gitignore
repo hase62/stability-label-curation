@@ -58,3 +58,14 @@ checkpoints/
 *.tar.gz
 *.tgz
 *.gz
+
+
+# Machine result branches allow only per-fit metric draws and aggregate summaries.
+/worker_results/**
+!/worker_results/win/
+!/worker_results/ssh/
+!/worker_results/*/fits/
+!/worker_results/*/fits/*/
+!/worker_results/*/RESULTS_MANIFEST.json
+!/worker_results/*/fits/*/metrics.json
+!/worker_results/*/fits/*/draw_metrics.npz
