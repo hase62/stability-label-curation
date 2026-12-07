@@ -1,0 +1,531 @@
+[
+  {
+    "installed_tags": [
+      "cp313-cp313-manylinux_2_24_x86_64",
+      "cp313-cp313-manylinux_2_28_x86_64"
+    ],
+    "name": "cuda-bindings",
+    "sources": [
+      {
+        "filename": "cuda_bindings-13.3.1-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "2732904099e0a4d4db774a5fc6d91ee95fae065b4d2ecabb4968c5fe2406c9d7",
+        "url": "https://files.pythonhosted.org/packages/34/c2/ef9b6a63f7dc432712a462c816662e662e00d38caa9b861c8c2588195d03/cuda_bindings-13.3.1-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.3.1"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "cuda-pathfinder",
+    "sources": [
+      {
+        "filename": "cuda_pathfinder-1.6.0-py3-none-any.whl",
+        "sha256": "1503af579d8379c24bdd65528379bc57039b0455be9f5f9686cf8e473a1fce51",
+        "url": "https://files.pythonhosted.org/packages/fc/b4/d088047afe39827556df21118cac9ffd20cc3f968c99a7681494d1eb333c/cuda_pathfinder-1.6.0-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "1.6.0"
+  },
+  {
+    "installed_tags": [
+      "py2-none-any",
+      "py3-none-any"
+    ],
+    "name": "cuda-toolkit",
+    "sources": [
+      {
+        "filename": "cuda_toolkit-13.0.3.0-py2.py3-none-any.whl",
+        "sha256": "d693caaa261214ddd7dbb60d68e71cbed884e68c2be7509778f3051da0b91c3f",
+        "url": "https://pypi.nvidia.com/cuda-toolkit/cuda_toolkit-13.0.3.0-py2.py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.0.3.0"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "filelock",
+    "sources": [
+      {
+        "filename": "filelock-3.32.3-py3-none-any.whl",
+        "sha256": "7f0ca4bcc0e181c60dbbd8aa9ab5b120ebb99e4e064e83636340056f833a1f09",
+        "url": "https://files.pythonhosted.org/packages/a7/8e/50f46a9c0ce8d2861a394c1347caae037ea0431d2f67d7feb151cbc4649a/filelock-3.32.3-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "3.32.3"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "fsspec",
+    "sources": [
+      {
+        "filename": "fsspec-2026.7.0-py3-none-any.whl",
+        "sha256": "b57ddbafedfaef7018c1ecab32aa200a9d7ca26b77965f64e48b70061249d279",
+        "url": "https://files.pythonhosted.org/packages/fd/3c/6a2bf344106328fd04963664a60b9bb6496fc25df8e962fcdc1367285fb9/fsspec-2026.7.0-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "2026.7.0"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "Jinja2",
+    "sources": [
+      {
+        "filename": "jinja2-3.1.6-py3-none-any.whl",
+        "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+        "url": "https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "3.1.6"
+  },
+  {
+    "installed_tags": [
+      "cp313-cp313-manylinux2014_x86_64",
+      "cp313-cp313-manylinux_2_17_x86_64",
+      "cp313-cp313-manylinux_2_28_x86_64"
+    ],
+    "name": "MarkupSafe",
+    "sources": [
+      {
+        "filename": "markupsafe-3.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "ccfcd093f13f0f0b7fdd0f198b90053bf7b2f02a3927a30e63f3ccc9df56b676",
+        "url": "https://download.pytorch.org/whl/markupsafe-3.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "3.0.3"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "mpmath",
+    "sources": [
+      {
+        "filename": "mpmath-1.3.0-py3-none-any.whl",
+        "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+        "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "1.3.0"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "networkx",
+    "sources": [
+      {
+        "filename": "networkx-3.6.1-py3-none-any.whl",
+        "sha256": "d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762",
+        "url": "https://files.pythonhosted.org/packages/9e/c9/b2622292ea83fbb4ec318f5b9ab867d0a28ab43c5717bb85b0a5f6b3b0a4/networkx-3.6.1-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "3.6.1"
+  },
+  {
+    "installed_tags": [
+      "cp313-cp313-manylinux_2_27_x86_64",
+      "cp313-cp313-manylinux_2_28_x86_64"
+    ],
+    "name": "numpy",
+    "sources": [
+      {
+        "filename": "numpy-2.5.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "6ffa07666f8da0eef81d149934a626d0d95fbd6838432a33e66245423a9062c0",
+        "url": "https://files.pythonhosted.org/packages/da/24/3bd070f3269dc609d8f26b2643f62ef91bb415841c0b294805aaf7fe06da/numpy-2.5.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "2.5.4"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux_2_27_x86_64"
+    ],
+    "name": "nvidia-cublas",
+    "sources": [
+      {
+        "filename": "nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl",
+        "sha256": "37936a16db8fe4ac1f065c2139360608a543a09275cb1a1af612e08cfa065436",
+        "url": "https://pypi.nvidia.com/nvidia-cublas/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.1.1.3"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux_2_25_x86_64"
+    ],
+    "name": "nvidia-cuda-cupti",
+    "sources": [
+      {
+        "filename": "nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+        "sha256": "4eb01c08e859bf924d222250d2e8f8b8ff6d3db4721288cf35d14252a4d933c8",
+        "url": "https://pypi.nvidia.com/nvidia-cuda-cupti/nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.0.85"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2010_x86_64",
+      "py3-none-manylinux_2_12_x86_64"
+    ],
+    "name": "nvidia-cuda-nvrtc",
+    "sources": [
+      {
+        "filename": "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+        "sha256": "ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575",
+        "url": "https://pypi.nvidia.com/nvidia-cuda-nvrtc/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.0.88"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2014_x86_64",
+      "py3-none-manylinux_2_17_x86_64"
+    ],
+    "name": "nvidia-cuda-runtime",
+    "sources": [
+      {
+        "filename": "nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "7f82250d7782aa23b6cfe765ecc7db554bd3c2870c43f3d1821f1d18aebf0548",
+        "url": "https://pypi.nvidia.com/nvidia-cuda-runtime/nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.0.96"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux_2_27_x86_64"
+    ],
+    "name": "nvidia-cudnn-cu13",
+    "sources": [
+      {
+        "filename": "nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl",
+        "sha256": "0c45dd8eeb50b603f07995b1b300c62ffe6a1980482b82b3bcf94a4ca9d49304",
+        "url": "https://pypi.nvidia.com/nvidia-cudnn-cu13/nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "9.20.0.48"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2014_x86_64",
+      "py3-none-manylinux_2_17_x86_64"
+    ],
+    "name": "nvidia-cufft",
+    "sources": [
+      {
+        "filename": "nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "6c44f692dce8fd5ffd3e3df134b6cdb9c2f72d99cf40b62c32dde45eea9ddad3",
+        "url": "https://pypi.nvidia.com/nvidia-cufft/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "12.0.0.61"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2014_x86_64",
+      "py3-none-manylinux_2_17_x86_64"
+    ],
+    "name": "nvidia-cufile",
+    "sources": [
+      {
+        "filename": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "08a3ecefae5a01c7f5117351c64f17c7c62efa5fffdbe24fc7d298da19cd0b44",
+        "url": "https://pypi.nvidia.com/nvidia-cufile/nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "1.15.1.6"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux_2_27_x86_64"
+    ],
+    "name": "nvidia-curand",
+    "sources": [
+      {
+        "filename": "nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+        "sha256": "1aee33a5da6e1db083fe2b90082def8915f30f3248d5896bcec36a579d941bfc",
+        "url": "https://pypi.nvidia.com/nvidia-curand/nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "10.4.0.35"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux_2_27_x86_64"
+    ],
+    "name": "nvidia-cusolver",
+    "sources": [
+      {
+        "filename": "nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+        "sha256": "0a759da5dea5c0ea10fd307de75cdeb59e7ea4fcb8add0924859b944babf1112",
+        "url": "https://pypi.nvidia.com/nvidia-cusolver/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "12.0.4.66"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2014_x86_64",
+      "py3-none-manylinux_2_17_x86_64"
+    ],
+    "name": "nvidia-cusparse",
+    "sources": [
+      {
+        "filename": "nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "2b3c89c88d01ee0e477cb7f82ef60a11a4bcd57b6b87c33f789350b59759360b",
+        "url": "https://pypi.nvidia.com/nvidia-cusparse/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "12.6.3.3"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2014_x86_64"
+    ],
+    "name": "nvidia-cusparselt-cu13",
+    "sources": [
+      {
+        "filename": "nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl",
+        "sha256": "786ce87568c303fadb5afcc7102d454cd3040d75f6f8626f5db460d1871f4dd0",
+        "url": "https://pypi.nvidia.com/nvidia-cusparselt-cu13/nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "0.8.1"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux_2_18_x86_64"
+    ],
+    "name": "nvidia-nccl-cu13",
+    "sources": [
+      {
+        "filename": "nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl",
+        "sha256": "edd81538446786ec3b73972543e53bb43bcaf0bfc8ef76cb679fcc390ffe136d",
+        "url": "https://pypi.nvidia.com/nvidia-nccl-cu13/nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "2.29.7"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2010_x86_64",
+      "py3-none-manylinux_2_12_x86_64"
+    ],
+    "name": "nvidia-nvjitlink",
+    "sources": [
+      {
+        "filename": "nvidia_nvjitlink-13.3.33-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+        "sha256": "26a6de7fb4c8fdaa7703d3dad720d6d427ddfea5c48a528fd97c11733ad830e5",
+        "url": "https://pypi.nvidia.com/nvidia-nvjitlink/nvidia_nvjitlink-13.3.33-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.3.33"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux2014_x86_64",
+      "py3-none-manylinux_2_17_x86_64"
+    ],
+    "name": "nvidia-nvshmem-cu13",
+    "sources": [
+      {
+        "filename": "nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "290f0a2ee94c9f3687a02502f3b9299a9f9fe826e6d0287ee18482e78d495b80",
+        "url": "https://pypi.nvidia.com/nvidia-nvshmem-cu13/nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "3.4.5"
+  },
+  {
+    "installed_tags": [
+      "py3-none-manylinux1_x86_64",
+      "py3-none-manylinux_2_5_x86_64"
+    ],
+    "name": "nvidia-nvtx",
+    "sources": [
+      {
+        "filename": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+        "sha256": "4936d1d6780fbe68db454f5e72a42ff64d1fd6397df9f363ae786930fd5c1cd4",
+        "url": "https://pypi.nvidia.com/nvidia-nvtx/nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "13.0.85"
+  },
+  {
+    "installed_tags": [
+      "cp313-cp313-manylinux_2_24_x86_64",
+      "cp313-cp313-manylinux_2_28_x86_64"
+    ],
+    "name": "pandas",
+    "sources": [
+      {
+        "filename": "pandas-3.0.6-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "1e92d9fa834c7d877130027cddc0cad8dcff97c1f6cca26bd6310f847228b658",
+        "url": "https://files.pythonhosted.org/packages/50/fa/96d50e1e6cd0b08b5e2b7c838f65ae644940f75a124063380b5ef73b6866/pandas-3.0.6-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "3.0.6"
+  },
+  {
+    "installed_tags": [
+      "cp36-abi3-manylinux2010_x86_64",
+      "cp36-abi3-manylinux_2_12_x86_64",
+      "cp36-abi3-manylinux_2_28_x86_64"
+    ],
+    "name": "psutil",
+    "sources": [
+      {
+        "filename": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+        "url": "https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "7.2.2"
+  },
+  {
+    "installed_tags": [
+      "py2-none-any",
+      "py3-none-any"
+    ],
+    "name": "python-dateutil",
+    "sources": [
+      {
+        "filename": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+        "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427",
+        "url": "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "2.9.0.post0"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "setuptools",
+    "sources": [
+      {
+        "filename": "setuptools-78.1.0-py3-none-any.whl",
+        "sha256": "3e386e96793c8702ae83d17b853fb93d3e09ef82ec62722e61da5cd22376dcd8",
+        "url": "https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "78.1.0"
+  },
+  {
+    "installed_tags": [
+      "py2-none-any",
+      "py3-none-any"
+    ],
+    "name": "six",
+    "sources": [
+      {
+        "filename": "six-1.17.0-py2.py3-none-any.whl",
+        "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+        "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "1.17.0"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "sympy",
+    "sources": [
+      {
+        "filename": "sympy-1.14.0-py3-none-any.whl",
+        "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+        "url": "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "1.14.0"
+  },
+  {
+    "installed_tags": [
+      "cp313-cp313-manylinux_2_28_x86_64"
+    ],
+    "name": "torch",
+    "sources": [
+      {
+        "filename": "torch-2.13.0+cu130-cp313-cp313-manylinux_2_28_x86_64.whl",
+        "sha256": "95bdbad2f0786bd448932e4b72a6404aa22290db6ec954e24edfa6d33c833c8f",
+        "url": "https://download-r2.pytorch.org/whl/cu130/torch-2.13.0%2Bcu130-cp313-cp313-manylinux_2_28_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "2.13.0+cu130"
+  },
+  {
+    "installed_tags": [
+      "cp313-cp313-manylinux_2_27_x86_64",
+      "cp313-cp313-manylinux_2_28_x86_64"
+    ],
+    "name": "triton",
+    "sources": [
+      {
+        "filename": "triton-3.7.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "59688b9b924f887316dcd0fae9e8cbe697ee1d1f6ab386723982cc9ecdebee01",
+        "url": "https://download-r2.pytorch.org/whl/triton-3.7.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "3.7.1"
+  },
+  {
+    "installed_tags": [
+      "py3-none-any"
+    ],
+    "name": "typing_extensions",
+    "sources": [
+      {
+        "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+        "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+      }
+    ],
+    "status": "PINNED_FROM_ORIGINAL_UV_WHEEL_RECORD",
+    "version": "4.16.0"
+  }
+]

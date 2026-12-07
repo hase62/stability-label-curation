@@ -46,3 +46,5 @@ command does not need models, row-level scores, training receipts or a GPU.
 ## Earlier development protocols
 
 See the [development history](docs/PROJECT_DEVELOPMENT_HISTORY.md) for earlier tasks, environment notes and archival recovery. The manuscript workflows are listed above.
+
+The [distributed EL20→IM30 follow-up](experiments/el20_im30_followup/README.md) records the frozen comparisons, native execution source, machine assignments and paired aggregation.

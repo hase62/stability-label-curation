@@ -1,0 +1,345 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 262742,
+    "shared": true
+  },
+  "cohorts": {
+    "IMPROVE": {
+      "identity_sha256": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "n": 7788,
+      "outcome_field": "label",
+      "outcome_sha256": "64ed767d65e4e5f9895b1062f9ff160054d1d29b9b460d7bd3e8037279e31709",
+      "positives": 227,
+      "source_order_hash": "8118663ebf5c23de8f36a7a7c15aa0247a0609e04ade927657528d2986f6fee9"
+    },
+    "Neo": {
+      "identity_sha256": "1927116dc37d0cce108f2ebe852e59562fd35a3a4938644e5f7f54faf8efe71a",
+      "n": 267,
+      "outcome_field": "label",
+      "outcome_sha256": "b109ac92fa243466503dfbd159ed8cce2d8036e128478f9c7509922745c263c4",
+      "positives": 57,
+      "source_order_hash": "9199c11b764c5e4913068125027c382d8229efc0020af743b37ed75bf6673bf7"
+    }
+  },
+  "contrasts": {
+    "AUX-A": [
+      "AUX",
+      "A"
+    ],
+    "AUX-AUX_perm": [
+      "AUX",
+      "AUX_perm"
+    ],
+    "AUX_perm-A": [
+      "AUX_perm",
+      "A"
+    ],
+    "D-A": [
+      "D",
+      "A"
+    ],
+    "H-A": [
+      "H",
+      [
+        "A"
+      ]
+    ],
+    "H-R1": [
+      "H",
+      "R1"
+    ],
+    "H-R2": [
+      "H",
+      "R2"
+    ],
+    "H-R3": [
+      "H",
+      "R3"
+    ],
+    "H-R4": [
+      "H",
+      "R4"
+    ],
+    "H-R5": [
+      "H",
+      "R5"
+    ],
+    "H-R_mean": [
+      "H",
+      [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ]
+    ],
+    "P-A": [
+      "P",
+      "A"
+    ],
+    "R1-A": [
+      "R1",
+      "A"
+    ],
+    "R2-A": [
+      "R2",
+      "A"
+    ],
+    "R3-A": [
+      "R3",
+      "A"
+    ],
+    "R4-A": [
+      "R4",
+      "A"
+    ],
+    "R5-A": [
+      "R5",
+      "A"
+    ],
+    "R_mean-A": [
+      [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "A"
+    ],
+    "T-A": [
+      "T",
+      "A"
+    ],
+    "T-D": [
+      "T",
+      "D"
+    ],
+    "T-P": [
+      "T",
+      "P"
+    ],
+    "UP-A": [
+      "UP",
+      "A"
+    ],
+    "UP-UP_perm": [
+      "UP",
+      "UP_perm"
+    ],
+    "UP_perm-A": [
+      "UP_perm",
+      "A"
+    ]
+  },
+  "control_definitions": {
+    "AUX": {
+      "formula": "native batch BCE + .1 positive anchor MSE",
+      "head_seed": 22042,
+      "perm": "fixed authentic Task 2.24 HLA-local shuffle seed 42"
+    },
+    "H-R": {
+      "mask_seed": [
+        20264101,
+        20264102,
+        20264103,
+        20264104,
+        20264105
+      ],
+      "n_excluded": 6279,
+      "source": "Task 2.41B exact existing exclusion masks"
+    },
+    "Tm": {
+      "overlap_gate": "PASS",
+      "parent": "same-seed A EL20",
+      "schedule": "Task 2.37 exact original schedules paired across T/P/D"
+    },
+    "UP": {
+      "formula": "1+max(0,r-.5)*.5",
+      "perm": "current same-HLA seed-specific rank shuffle, preserves positive weight multiset"
+    },
+    "fusion": {
+      "coverage": "exact identity intersection",
+      "transform": "(below + 0.5 * ties)/n_HLA",
+      "weight": 0.5
+    }
+  },
+  "epochs": {
+    "EL": 20,
+    "IM": 30,
+    "Tm_passes": 20
+  },
+  "queue": [
+    [
+      "H",
+      42
+    ],
+    [
+      "R1",
+      42
+    ],
+    [
+      "R2",
+      42
+    ],
+    [
+      "R3",
+      42
+    ],
+    [
+      "R4",
+      42
+    ],
+    [
+      "R5",
+      42
+    ],
+    [
+      "H",
+      123
+    ],
+    [
+      "R1",
+      123
+    ],
+    [
+      "R2",
+      123
+    ],
+    [
+      "R3",
+      123
+    ],
+    [
+      "R4",
+      123
+    ],
+    [
+      "R5",
+      123
+    ],
+    [
+      "H",
+      456
+    ],
+    [
+      "R1",
+      456
+    ],
+    [
+      "R2",
+      456
+    ],
+    [
+      "R3",
+      456
+    ],
+    [
+      "R4",
+      456
+    ],
+    [
+      "R5",
+      456
+    ],
+    [
+      "UP",
+      42
+    ],
+    [
+      "UP_perm",
+      42
+    ],
+    [
+      "UP",
+      123
+    ],
+    [
+      "UP_perm",
+      123
+    ],
+    [
+      "UP",
+      456
+    ],
+    [
+      "UP_perm",
+      456
+    ],
+    [
+      "AUX",
+      42
+    ],
+    [
+      "AUX_perm",
+      42
+    ],
+    [
+      "AUX",
+      123
+    ],
+    [
+      "AUX_perm",
+      123
+    ],
+    [
+      "AUX",
+      456
+    ],
+    [
+      "AUX_perm",
+      456
+    ],
+    [
+      "T",
+      42
+    ],
+    [
+      "P",
+      42
+    ],
+    [
+      "D",
+      42
+    ],
+    [
+      "T",
+      123
+    ],
+    [
+      "P",
+      123
+    ],
+    [
+      "D",
+      123
+    ],
+    [
+      "T",
+      456
+    ],
+    [
+      "P",
+      456
+    ],
+    [
+      "D",
+      456
+    ]
+  ],
+  "reference_config_SHA256": "6458b6850ee4ad1c591794e7f1d9c829e2d15ecad86228eaf26e4a22e38b4c3d",
+  "repeat_reference": "A/A-seed authenticated EL20\u2192IM30",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "tm_primary": "IMPROVE_A0201",
+  "tm_seed_map": {
+    "42": 123,
+    "123": 456,
+    "456": 789
+  }
+}
