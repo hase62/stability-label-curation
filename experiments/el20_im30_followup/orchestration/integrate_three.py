@@ -57,15 +57,16 @@ def stage(original, collector, target, aliases, owners):
     seal=read_json(original/"preflight/PRETRAINING_PROTOCOL_SEAL.json")
     root=target/"evaluation"
     root.mkdir(parents=True)
-    (root.parent/"task-2_40-frozen-el-stability-im-evaluation").symlink_to(
-        original.parent/"task-2_40-frozen-el-stability-im-evaluation",target_is_directory=True)
+    fusion_run="task-2_40-frozen-el-stability-im-evaluation"
+    fusion_copy=root.parent/fusion_run
+    fusion_copy.mkdir()
+    for name in ("prediction_freeze.json","spearmint_native.jsonl","rank_scores.jsonl",
+                 "mix_native.jsonl","fusion_scores.jsonl"):
+        shutil.copyfile(original.parent/fusion_run/name,fusion_copy/name)
     for path in list(seal["source_hashes"])+list(seal["input_hashes"]):
         p=root/path
         p.parent.mkdir(parents=True,exist_ok=True)
-        if path.startswith("scripts/"):
-            shutil.copyfile(original/path,p)
-        else:
-            p.symlink_to(original/path)
+        shutil.copyfile(original/path,p)
     for name in ("cohorts","config","preflight","metrics/historical","metrics/old","reports","logs","scripts"):
         for f in (original/name).iterdir():
             p=root/name/f.name
@@ -73,12 +74,9 @@ def stage(original, collector, target, aliases, owners):
             if (p.exists() or not f.is_file() or f.name=="supervisor_status.json" or
                 name=="logs" and f.name not in ("contract_tests.log","resume_sentinel.log","s13_recheck_with_path.log")):
                 continue
-            if name=="scripts":
-                shutil.copyfile(f,p)
-            else:
-                p.symlink_to(f)
+            shutil.copyfile(f,p)
     for name in ("DATA_AND_CHECKPOINT_AUDIT.csv","REPLICATION_MATRIX.csv"):
-        (root/"metrics"/name).symlink_to(original/"metrics"/name)
+        shutil.copyfile(original/"metrics"/name,root/"metrics"/name)
     (root/"handoff").mkdir()
     (root/"cache").mkdir()
     (root/"receipts").mkdir()
@@ -115,7 +113,7 @@ def stage(original, collector, target, aliases, owners):
             if host=="COORD_WSL2":
                 if [x["source_id"] for x in records(p)]!=mapping["original"]:
                     raise ValueError("Existing coordinator row order differs")
-                (pred/n).symlink_to(p)
+                shutil.copyfile(p,pred/n)
                 out[n]=entry
             else:
                 h=write_scores(pred/n,records(p),mapping["aliases"],mapping["original"])
@@ -126,12 +124,12 @@ def stage(original, collector, target, aliases, owners):
         done=cp/f"{key}_completed.json"
         if not done.is_file():
             raise ValueError("No endpoint completion receipt")
-        (root/"receipts"/done.name).symlink_to(done)
+        shutil.copyfile(done,root/"receipts"/done.name)
         for p in epoch_dir.glob(f"{key}_*.json"):
             dest=epochs/p.name
             if dest.exists():
                 raise ValueError("Duplicated epoch artifact")
-            dest.symlink_to(p)
+            shutil.copyfile(p,dest)
     dump(root/"reports/supervisor_status.json",dict(fit_complete=39,last_completed_epoch="All planned endpoints certified",failed=[]))
     return root,contrib
 
