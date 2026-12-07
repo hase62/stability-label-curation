@@ -60,7 +60,7 @@ def returned(directory, role, owners, protocol, owner_sha, release_sha, bench, d
         if set(members)!=(set(artifact_sha)|{"RETURN_MANIFEST.json"}):
             raise ValueError("Undeclared ZIP files")
         for p,h in artifact_sha.items():
-            if not re.fullmatch(r"(?:receipts|lineage|epoch_metrics|fits/[A-Za-z0-9_]+|private/predictions)/[A-Za-z0-9_.-]+",p):
+            if Path(p).name in (".","..") or not re.fullmatch(r"(?:receipts|lineage|epoch_metrics|fits/[A-Za-z0-9_]+|private/predictions)/[A-Za-z0-9_.-]+",p):
                 raise ValueError("Unexpected ZIP path")
             with z.open(p) as stream:
                 if hashlib.file_digest(stream,"sha256").hexdigest()!=h:
@@ -177,7 +177,7 @@ def main(a):
                             status[role]["private_public_agreement"]="PASS"
                         if seen["complete"]==15 and branch:
                             locations[host]={"return":str(ret),"branch":str(branch)}
-                except (OSError,ValueError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
+                except (OSError,KeyError,ValueError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
                     status[role]["blocker"]=f"{e.__class__.__name__}: {e}"
             local=sorted(k for k in groups["COORD_WSL2"] if
                          (a.run/"receipts"/f"{k}_completed.json").is_file() and

@@ -236,7 +236,8 @@ def publish_and_deliver(a, root, target, public_source, owners):
                 "[independent paired CPU reconciliation](results/PAIRED_CROSSCHECK.json).\n")
     uid=run("gh","api","user","--jq",".id",capture=True).stdout.strip()
     cmd=["git","-C",checkout,"-c","user.name=hase62","-c",f"user.email={uid}+hase62@users.noreply.github.com"]
-    run(*cmd,"add",EXPERIMENT)
+    run(*cmd,"add","-f",work)
+    run(*cmd,"add",readme)
     run(*cmd,"diff","--cached","--check")
     run(*cmd,"commit","-m","Publish integrated EL20 IM30 intervention results")
     commit=run(*cmd,"rev-parse","HEAD",capture=True).stdout.strip()
@@ -284,8 +285,8 @@ def publish_and_deliver(a, root, target, public_source, owners):
     result=a.downloads/f"Paper_Result.{stamp}"
     result.mkdir()
     url_file=target/"PUBLIC_TAG.md"
-    url_file.write_text(f"# Frozen published follow-up\n\n- Commit: \`{commit}\`\n- Tag: {tag_url}\n"
-                        f"- Release: {release_url}\n- Asset SHA-256: \`{proof['sha256']}\`\n")
+    url_file.write_text(f"# Frozen published follow-up\n\n- Commit: `{commit}`\n- Tag: {tag_url}\n"
+                        f"- Release: {release_url}\n- Asset SHA-256: `{proof['sha256']}`\n")
     delivered={}
     for host,short in (("COORD_WSL2","COORD"),("WIN_WSL2","WIN"),("SSH_LINUX","SSH")):
         path=target/f"Paper_{short}.{stamp}.zip"
