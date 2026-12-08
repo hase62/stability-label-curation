@@ -10,22 +10,30 @@ def collect(root):
     out={}
     for json_file in root.glob("*/*/metrics.json"):
         host=json_file.parent.parent.name
-        obj=json.loads(json_file.read_text())
-        key=obj["arm"],obj["seed"]
+        key, rows, draws = read_fit(json_file)
         if key in out:
             raise ValueError(f"Duplicate returned key: {key}")
-        p=json_file.with_name("draw_metrics.npz")
-        if file_sha(p)!=obj["draws_artifact_sha256"] or obj["attempts"]!=DRAWS:
-            raise ValueError("Bootstrap artifact mismatch")
-        rows={r["key"]:r for r in obj["rows"]}
-        with np.load(p,allow_pickle=False) as z:
-            if set(rows)!=set(z.files):
-                raise ValueError("Bootstrap population coverage mismatch")
-            draws={k:z[k].copy() for k in z.files}
-        if any(v.shape!=(DRAWS,2) or v.dtype!=np.float64 or np.isinf(v).any() for v in draws.values()):
-            raise ValueError("Invalid component metric matrix")
         out[key]=(host,rows,draws)
     return out
+
+def read_fit(json_file):
+    obj=json.loads(json_file.read_text())
+    key=obj["arm"],obj["seed"]
+    if json_file.parent.name != f"{key[0]}_{key[1]}":
+        raise ValueError("Fit directory and result attribution differ")
+    p=json_file.with_name("draw_metrics.npz")
+    if file_sha(p)!=obj["draws_artifact_sha256"] or obj["attempts"]!=DRAWS:
+        raise ValueError("Bootstrap artifact mismatch")
+    rows={r["key"]:r for r in obj["rows"]}
+    if len(rows)!=len(obj["rows"]):
+        raise ValueError("Duplicate bootstrap population")
+    with np.load(p,allow_pickle=False) as z:
+        if set(rows)!=set(z.files):
+            raise ValueError("Bootstrap population coverage mismatch")
+        draws={k:z[k].copy() for k in z.files}
+    if any(v.shape!=(DRAWS,2) or v.dtype!=np.float64 or np.isinf(v).any() for v in draws.values()):
+        raise ValueError("Invalid component metric matrix")
+    return key, rows, draws
 
 def collapse(paired, names, seeds):
     result={}

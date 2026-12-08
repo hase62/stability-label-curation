@@ -1,0 +1,69 @@
+{
+  "coord_keys": [
+    {
+      "arm": "R2",
+      "seed": 456
+    },
+    {
+      "arm": "UP",
+      "seed": 42
+    },
+    {
+      "arm": "UP",
+      "seed": 123
+    },
+    {
+      "arm": "AUX",
+      "seed": 42
+    },
+    {
+      "arm": "AUX",
+      "seed": 456
+    },
+    {
+      "arm": "T",
+      "seed": 42
+    },
+    {
+      "arm": "D",
+      "seed": 456
+    }
+  ],
+  "required_candidates": [
+    "R4_123",
+    "H_456"
+  ],
+  "win_extra_authorization_sha256": "57f02441846413704678f1f598b7fff1332fbe7b0e94c74f2b0a101b2cd980bc",
+  "win_keys": [
+    {
+      "arm": "R4",
+      "input_sha256": "b1feacfabfd2b2421b345b3f10ac7c62a7cacf2518e980ec1faffcd48dcd1e3d",
+      "seed": 456
+    },
+    {
+      "arm": "UP",
+      "input_sha256": "ded148f9ea8edd0d48f9ad9d0ac2a4c37d28ac824c185e9101e70175e0c5f5ed",
+      "seed": 456
+    },
+    {
+      "arm": "AUX",
+      "input_sha256": "f2ee3329380286ccbfaa5f9feb5ef74eb1b2a8b349be74514c51b9ae68ae113a",
+      "seed": 123
+    },
+    {
+      "arm": "T",
+      "input_sha256": "6c86df84801ecefb5a33176bfc877a8d779efdbf4ac60d915a3b6c4bd1144e58",
+      "seed": 456
+    },
+    {
+      "arm": "D",
+      "input_sha256": "66e71986b4092dc8cea73f89e667dbdb2327c499ec7de03b0632afa1638ab457",
+      "seed": 42
+    },
+    {
+      "arm": "P",
+      "input_sha256": "77f1ff67355fb674edaa79d3a587da8ff67bf63d3b28ee65d48187179d8d6b35",
+      "seed": 123
+    }
+  ]
+}

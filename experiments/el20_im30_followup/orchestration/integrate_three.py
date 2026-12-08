@@ -18,7 +18,7 @@ from capture_runtime import dump, read_json, sha
 from collect_three import PUBLIC, ROLES, branch_checkout, expected_files, remote_sha
 from coord_cutover import acquire_exclusive
 from distributed_metrics import receipt_id, summarize
-from merge_draws import collect, evaluate
+from merge_draws import evaluate, read_fit
 from local_worker_handoff import author_zip, copy_checked
 
 RESULTS = "experiments/el20_im30_followup/results"
@@ -134,6 +134,9 @@ def evaluate_and_render(code, target, artifacts, fits, provenance, renderer):
             rows.append(dict(arm=arm, seed=seed, host=host, cohort=p["cohort"],
                         population=p["population"], stage=p["stage"], n=p["n"], positive=p["positive"], **p["point"]))
     table(folder/"MATCHED_METRICS_BY_SEED.csv", rows)
+    table(folder/"SELECTED_EXECUTION_SOURCES.csv", provenance["selected_keys"])
+    table(folder/"DUPLICATE_COMPARISON.csv", provenance["duplicates"] or [
+          {"status":"NO_DUPLICATES_AVAILABLE_AT_SELECTION"}])
     shutil.copyfile(code/"OWNERSHIP.tsv", folder/"OWNERSHIP.tsv")
     dump(folder/"VERIFIED_BRANCH_INPUTS.json", provenance)
     p = csv_rows(folder/"PAIRED_BOOTSTRAP.csv")
@@ -148,7 +151,7 @@ def evaluate_and_render(code, target, artifacts, fits, provenance, renderer):
         branch = "WIN" if host == "WIN_WSL2" else "SSH"
         path = target/"remote"/branch/entry["commit"]/"LEARNING_CURVES.csv"
         if path.is_file():
-            allowed = {(arm,str(seed)) for (arm,seed),(owner,_,_) in fits.items() if owner==host}
+            allowed = {(r["arm"],str(r["seed"])) for r in csv_rows(code/"OWNERSHIP.tsv","\t") if r["owner"]==host}
             for r in csv_rows(path):
                 if set(r)!={"arm","seed","stage","epoch","train_update_BCE","validation_AP",
                    "validation_AUROC","macro_HLA_AP","IM_full_fit_BCE","weighted_BCE","wall_seconds"}:
@@ -256,14 +259,57 @@ def save_author(destination, folder, manuscript, commit):
     return place/artifact.name
 
 
-def cycle(a, contract, ownership, release, mapping, expected, work):
-    provenance = {"branches":{}, "missing":{}, "local_complete":[], "checked_utc":datetime.now(timezone.utc).isoformat()}
+def assign_candidate(candidates, key, host, path, commit, expected):
+    read_key, rows, draws = read_fit(path/"metrics.json")
+    if read_key != key:
+        raise ValueError("Candidate content does not match its execution key")
+    result = (host, rows, draws)
+    validate_result_fits({key:result}, expected, {key:host})
+    record = dict(host=host,commit=commit,metrics_sha256=sha(path/"metrics.json"),
+                  draws_sha256=sha(path/"draw_metrics.npz"))
+    candidates.setdefault(key,[]).append((result, path, record))
+
+
+def select(candidates, ownership):
+    import numpy as np
+    winners, selected, duplicates = {}, [], []
+    host_order = {COORD:0,"WIN_WSL2":1,"SSH_LINUX":2}
+    for key, assigned in ownership.items():
+        if key not in candidates:
+            continue
+        pool=sorted(candidates[key],key=lambda v:(v[2]["host"]!=assigned,host_order[v[2]["host"]],v[2]["commit"]))
+        first=pool[0]
+        best, path, main=first
+        name={"arm":key[0],"seed":key[1],"original_owner":assigned}
+        selected.append(dict(name,**main))
+        winners[key]=first
+        for other,_,record in pool[1:]:
+            first_rows, other_rows = best[1], other[1]
+            score = all(x.get("saved_score_sha256")==other_rows[n].get("saved_score_sha256")
+                        for n,x in first_rows.items())
+            point = all(x["point"]==other_rows[n]["point"] for n,x in first_rows.items())
+            same_draws = all(np.array_equal(x,other[2][n],equal_nan=True) for n,x in best[2].items())
+            duplicates.append(dict(name,selected_host=main["host"],selected_sha=main["commit"],
+                              alternative_host=record["host"],alternative_sha=record["commit"],
+                              alternative_draws_sha256=record["draws_sha256"],
+                              score_hashes_equal=score,point_estimates_equal=point,per_draw_metrics_equal=same_draws,
+                              status="MATCH" if score and point and same_draws else "DIFFERENCE_RECORDED",
+                              policy="ORIGINAL_OWNER_THEN_FIXED_HOST_ORDER"))
+    return winners,selected,duplicates
+
+
+def cycle(a, contract, ownership, release, mapping, expected, work, amendment):
+    provenance = {"branches":{}, "missing":{}, "local_complete":[],
+                  "checked_utc":datetime.now(timezone.utc).isoformat()}
     combined = work/"fits"
     combined.mkdir(exist_ok=True)
     coord = combined/COORD
     coord.mkdir(exist_ok=True)
+    extra_coord = {(r["arm"], r["seed"]) for r in amendment["coord_keys"]}
+    candidates={}
+    native=read_json(a.run/"config/workspace.json")["native_commit"]
     for key, host in ownership.items():
-        if host != COORD:
+        if host != COORD and key not in extra_coord:
             continue
         arm, seed = key
         prefix = f"{arm}_{seed}"
@@ -271,50 +317,66 @@ def cycle(a, contract, ownership, release, mapping, expected, work):
             (a.run/"receipts"/f"{prefix}_{suffix}.json").is_file()
             for suffix in ("completed","predictions_frozen")
         ):
-            provenance["missing"].setdefault(COORD,[]).append(prefix)
             continue
         local_summary(a.run,a.parent,arm,seed,a.bench,mapping,coord/prefix)
+        assign_candidate(candidates,key,COORD,coord/prefix,native,expected)
         provenance["local_complete"].append(prefix)
     for role, host in ROLES.items():
         names = {f"{arm}_{seed}" for (arm,seed), machine in ownership.items() if machine==host}
         try:
+            extras=None
+            if host=="WIN_WSL2" and amendment["win_keys"]:
+                extras=dict(authorization_sha256=amendment["win_extra_authorization_sha256"],
+                            keys={f"{r['arm']}_{r['seed']}":r["input_sha256"] for r in amendment["win_keys"]})
             cached = branch_checkout(work/"remote",role,names,release["protocol_sha256"],
-                release["ownership_matrix"]["sha256"],sha(a.release),url=a.origin)
+                release["ownership_matrix"]["sha256"],sha(a.release),url=a.origin,extras=extras)
             if cached is None:
-                provenance["missing"][host] = sorted(names)
+                provenance.setdefault("branch_status",{})[host]="NO_REMOTE_REF"
                 continue
             receipt = read_json(cached/"FETCHED.json")
-            rec = dict(commit=receipt["commit"],ref=receipt["ref"],artifacts=receipt["artifacts"])
-            if (cached/"LOCAL_ARTIFACT_INVENTORY.json").is_file():
-                rec["local_artifacts"] = safe_inventory(cached/"LOCAL_ARTIFACT_INVENTORY.json",host)
-            provenance["branches"][host] = rec
+            rec = dict(commit=receipt["commit"],ref=receipt["ref"],artifacts=receipt["artifacts"],
+                       rejected=receipt.get("rejected",{}))
             for optional in ("LOCAL_ARTIFACT_INVENTORY.json","LEARNING_CURVES.csv"):
                 if (cached/optional).is_file() and sha(cached/optional)!=receipt["artifacts"][optional]["sha256"]:
                     raise ValueError(f"Cached {optional} differs")
-            resolved = {p.name for p in (cached/"fits").glob("*")}
-            if not resolved <= names:
-                raise ValueError("Unexpected or duplicate result prefix")
-            if resolved != names:
-                provenance["missing"][host] = sorted(names-resolved)
-                continue
-            link = combined/host
-            expected_dir = cached/"fits"
-            if link.is_symlink() and link.resolve()!=expected_dir.resolve():
-                link.unlink()
-            if not link.is_symlink():
-                link.symlink_to(expected_dir, target_is_directory=True)
+            if (cached/"LOCAL_ARTIFACT_INVENTORY.json").is_file():
+                rec["local_artifacts"] = safe_inventory(cached/"LOCAL_ARTIFACT_INVENTORY.json",host)
+            provenance["branches"][host]=rec
+            for path in sorted((cached/"fits").glob("*")):
+                cached_hashes=[(p,receipt["artifacts"][f"fits/{path.name}/{p.name}"]["sha256"])
+                               for p in (path/"metrics.json",path/"draw_metrics.npz")]
+                arm, seed=path.name.rsplit("_",1)
+                key=arm,int(seed)
+                if ownership.get(key)!=host and not (extras and path.name in extras["keys"]):
+                    raise ValueError(f"Unallocated remote key {path.name}")
+                try:
+                    if any(sha(p)!=h for p,h in cached_hashes):
+                        raise ValueError("Cached result artifacts do not match fetched SHA")
+                    assign_candidate(candidates,key,host,path,receipt["commit"],expected)
+                except (ValueError,KeyError,OSError) as e:
+                    rec["rejected"][path.name]=str(e)
         except (ValueError, KeyError, OSError, subprocess.SubprocessError) as e:
-            provenance["missing"][host] = sorted(names)
             provenance.setdefault("blockers",{})[host] = str(e)
+    for key, original in ownership.items():
+        if key not in candidates:
+            provenance["missing"].setdefault(original,[]).append(f"{key[0]}_{key[1]}")
+    winners,selected,duplicates=select(candidates,ownership)
+    provenance["selected_keys"]=selected
+    provenance["duplicates"]=duplicates
+    provenance["verified_study_keys"]=sum(arm!="A" for arm,_ in winners)
     status(work/"STATUS.json",provenance)
     if provenance["missing"]:
         return None
-    metrics = collect(combined)
-    if set(metrics)!=set(ownership):
-        raise ValueError("Integrated fit IDs do not match the complete frozen queue plus references")
-    validate_result_fits(metrics,expected,ownership)
-    return combined,metrics,provenance
 
+    # The statistical roster stays immutable. Physical execution host is
+    # tracked separately in the provenance, including substitute candidates.
+    from tempfile import mkdtemp
+    selected_root=Path(mkdtemp(prefix="selected-",dir=work))
+    for key, (_, path, _) in winners.items():
+        host=selected_root/ownership[key]
+        host.mkdir(exist_ok=True)
+        (host/path.name).symlink_to(path,target_is_directory=True)
+    return selected_root,{key:v[0] for key,v in winners.items()},provenance
 
 def main(a):
     contract = read_json(a.code/"FROZEN_CONTRACT.json")
@@ -330,13 +392,19 @@ def main(a):
         if list(ownership.values()).count(host)!=count:
             raise ValueError(f"Wrong assignment count for {host}")
     ownership.update({("A",s):COORD for s in contract["seeds"]})
+    amendment_file=a.code/"SUPPLEMENTAL_EXECUTION.json"
+    amendment=read_json(amendment_file) if amendment_file.is_file() else {"coord_keys":[],"win_keys":[]}
+    for k in ("coord_keys","win_keys"):
+        entries=[(r["arm"],r["seed"]) for r in amendment[k]]
+        if len(entries)!=len(set(entries)) or not set(entries)<=set(ownership):
+            raise ValueError("Supplemental allocation differs from original fixed keys")
     mapping = read_json(a.aliases)
     bench = read_json(a.bench)
     expected = validate_benchmark(bench,contract)
     a.work.mkdir(parents=True,exist_ok=True)
     with acquire_exclusive(a.work/"github-only.lock"):
         while True:
-            response = cycle(a,contract,ownership,release,mapping,expected,a.work)
+            response = cycle(a,contract,ownership,release,mapping,expected,a.work,amendment)
             if response is not None:
                 matrices, fits, provenance = response
                 folder = evaluate_and_render(a.code,a.work,matrices,fits,provenance,a.renderer)

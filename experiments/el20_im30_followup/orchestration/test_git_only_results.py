@@ -8,7 +8,8 @@ import zipfile
 
 from collect_three import branch_checkout
 from local_worker_handoff import author_zip
-from integrate_three import safe_inventory
+from integrate_three import safe_inventory, select
+import numpy as np
 
 
 class ResultsTransport(unittest.TestCase):
@@ -32,12 +33,30 @@ class ResultsTransport(unittest.TestCase):
                 protocol_sha256="contract",input_release_sha256="release",
                 results=[dict(arm="T",seed=123,status="COMPLETE")])))
             call("add","."); call("commit","-m","fixture")
-            out=branch_checkout(root/"cache","WIN",{"T_123"},"contract","owner","release",str(git))
+            out=branch_checkout(root/"cache","WIN",{"T_123","R1_456"},"contract","owner","release",str(git))
             meta=json.loads((out/"FETCHED.json").read_text())
             self.assertEqual(meta["commit"],call("rev-parse","HEAD").strip())
             self.assertEqual(meta["artifacts"]["fits/T_123/draw_metrics.npz"]["sha256"],h)
             with self.assertRaisesRegex(ValueError,"assignment"):
                 branch_checkout(root/"wrong","WIN",{"D_123"},"contract","owner","release",str(git))
+
+    def test_duplicate_choice_keeps_frozen_owner_even_if_other_metric_is_higher(self):
+        key=("R2",456)
+        name="IMPROVE__full__IM30"
+        def result(host, value):
+            values={name:{"saved_score_sha256": ("a" if host=="COORD_WSL2" else "b")*64,
+                          "point":{"AP":value}}}
+            data={name:np.array([[value]])}
+            return ((host,values,data),Path("."),dict(host=host,commit=("a" if host=="COORD_WSL2" else "b")*40,
+                    metrics_sha256="a"*64,draws_sha256="b"*64))
+        coord=result("COORD_WSL2",0.99)
+        owner=result("SSH_LINUX",0.01)
+        wins, sel, audit=select({key:[coord,owner]},{key:"SSH_LINUX"})
+        self.assertEqual(sel[0]["host"],"SSH_LINUX")
+        self.assertEqual(audit[0]["status"],"DIFFERENCE_RECORDED")
+        self.assertFalse(audit[0]["score_hashes_equal"])
+        wins, sel, audit=select({key:[coord]},{key:"SSH_LINUX"})
+        self.assertEqual(sel[0]["host"],"COORD_WSL2")
 
     def test_local_author_archive_checks_all_members(self):
         with tempfile.TemporaryDirectory() as t:
