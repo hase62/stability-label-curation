@@ -1,0 +1,145 @@
+{
+  "assignment": "ASSIGN.SSH_LINUX.20261206235239.tsv",
+  "batch": "202612062305",
+  "common_draw_seed": 262742,
+  "common_draws": 10000,
+  "completed": 2,
+  "evaluation_manifest": "3774806bf26fe42ae8774b244ddd57686fc35f4060043848219601e044228482",
+  "execution_source_digest": "f3da97587b559fdd963b9180c28b0a57952d0a239abe0842129394f273e71449",
+  "expected": 15,
+  "frozen_trainer_commit": "49edbe25de06eca91fd4901eb076019d3c8c6288",
+  "input_release_sha256": "57c07df766bb96afa8da5100ccebd6e21da02e07b30d0d939c6bf64ffc675e6a",
+  "latest_main": "c7e8b3d86281913fb26a2b46edec36564c21932d",
+  "machine": "SSH_LINUX",
+  "orchestration_commit": "48f10a1e082e713675bd93b75b4425fdd6ab8ca4",
+  "owner_matrix_sha256": "ec81f39200343320607061d1988ebe97d558352e15b0cf967bb3bf75f02745c0",
+  "protocol_sha256": "da3922fa5f1a8ffe0e8f3ff75e758dbdbe4cfa6e785280d91ea74b885b5d132e",
+  "publication": "PARTIAL",
+  "release": "DISPATCH_RELEASE.20261206235239.json",
+  "release_sha256": "57c07df766bb96afa8da5100ccebd6e21da02e07b30d0d939c6bf64ffc675e6a",
+  "reproduction": {
+    "experiments/el20_im30_followup/orchestration/distributed_metrics.py": "54ec3bc0b24f3756c9b4723b88d6e7aa9e657e591f6567475a89ba5524848326",
+    "experiments/el20_im30_followup/orchestration/merge_draws.py": "a40474377d87802c8afde9e811361ca975b033f368e48087fdb1297cac307532"
+  },
+  "results": [
+    {
+      "arm": "R4",
+      "checkpoint_receipts_sha256": {
+        "R4_123_EL_20_checkpoint.json": "9b1dc92372da96f016ecf9148cc5a4996fad996c85d61655ec1cc00dbaef9563",
+        "R4_123_IM_20_checkpoint.json": "5a08e7c837011a45acf0770a6ab913f4c2f2d5a4d4a162ce6cbba9f3c5270020",
+        "R4_123_IM_30_checkpoint.json": "9d0023b4b4366af66ad0b58a8698e4d9643c90dc22afe9c08c59c1c3fcac071d"
+      },
+      "draw_metrics_sha256": "b75533d4a92f3edc6e396dabf070ff3c8eda8752f6ac1bedcfa2f7e001401518",
+      "input_sha256": "367c4c04cc8f5f16339edf1d0f76ae28314be7cc6689aef29657570897817dfb",
+      "metrics_sha256": "b63e7e1c5009038661b4f8f329c58216cc4730a51a68b48811b2cbfb7dc4b3ce",
+      "score_hashes": {
+        "R4_123_EL20_IMPROVE.jsonl": "f071d889612474d2347f6ba28a8b349cddac7f0b1c32b744bd4f4324b74989ba",
+        "R4_123_EL20_Neo.jsonl": "5141189da44bbaa581cf8fbbf20aeee027941b6cd8efacf394b14ef383eed8e6",
+        "R4_123_IM30_IMPROVE.jsonl": "7fbd4a9cf73a234ce74003ce61cb046d469e49c0af5590e81a9c266db1213c48",
+        "R4_123_IM30_Neo.jsonl": "48ee7daac72d750954cf0229adcb87431ff631dfded8b9c316b226c34d8a4377"
+      },
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "H",
+      "checkpoint_receipts_sha256": {
+        "H_456_EL_20_checkpoint.json": "8cf05eeff45a8227bbbb3759ebbc08179c1c3eedeeef7aebfdc606dbb2b3b8e9",
+        "H_456_IM_20_checkpoint.json": "06281db6e3f67356f5ec05c2fa564afcc64e0a0b178da550b59b56e26d6c460a",
+        "H_456_IM_30_checkpoint.json": "788eb4935d75884b79472d1cf862de08e5480e50b82e76e4663164273b7bed8e"
+      },
+      "draw_metrics_sha256": "6fd164ab4f6af7e51367fd8eca2a2788f93832071b3a0e8fcfe6d7df09c15e8a",
+      "input_sha256": "500807e4e8fb387bca72d419b2b5e5427536b2d83480d96d3804ca2791bb961b",
+      "metrics_sha256": "18a657a968c0f3871bf9095bf67076b6d6fedb89256d97e027ad856932cd868e",
+      "score_hashes": {
+        "H_456_EL20_IMPROVE.jsonl": "df720afc61ec15193234368f55e9241a96d8f4b40df93cfd926c0edb1b433976",
+        "H_456_EL20_Neo.jsonl": "adf97d2022cf0f37a485a9ab6ff261a1241f5b6d522555f799353f3d7159ec5b",
+        "H_456_IM30_IMPROVE.jsonl": "3bfc25c68f2974bdaa3608ac32bb0baac0f7ad3669ce56b9147476d3a3e618a0",
+        "H_456_IM30_Neo.jsonl": "f5a06910e0fd0ee0e82922923147e51496cfe72736293a6b5df7bf7ccc072f34"
+      },
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "R2",
+      "input_sha256": "1bc407c56b5e745437c87cc7e78a06db93db5347ab8e3503a80dd5322225d26e",
+      "seed": 456,
+      "status": "PENDING"
+    },
+    {
+      "arm": "R4",
+      "input_sha256": "b1feacfabfd2b2421b345b3f10ac7c62a7cacf2518e980ec1faffcd48dcd1e3d",
+      "seed": 456,
+      "status": "PENDING"
+    },
+    {
+      "arm": "UP",
+      "input_sha256": "adde8cb1f431cf9a9487a02a4ce2fe3a25883dfc21c04ececfedc399b6e6ecef",
+      "seed": 42,
+      "status": "PENDING"
+    },
+    {
+      "arm": "UP",
+      "input_sha256": "f2ee3329380286ccbfaa5f9feb5ef74eb1b2a8b349be74514c51b9ae68ae113a",
+      "seed": 123,
+      "status": "PENDING"
+    },
+    {
+      "arm": "UP",
+      "input_sha256": "ded148f9ea8edd0d48f9ad9d0ac2a4c37d28ac824c185e9101e70175e0c5f5ed",
+      "seed": 456,
+      "status": "PENDING"
+    },
+    {
+      "arm": "AUX",
+      "input_sha256": "adde8cb1f431cf9a9487a02a4ce2fe3a25883dfc21c04ececfedc399b6e6ecef",
+      "seed": 42,
+      "status": "PENDING"
+    },
+    {
+      "arm": "AUX",
+      "input_sha256": "f2ee3329380286ccbfaa5f9feb5ef74eb1b2a8b349be74514c51b9ae68ae113a",
+      "seed": 123,
+      "status": "PENDING"
+    },
+    {
+      "arm": "AUX",
+      "input_sha256": "ded148f9ea8edd0d48f9ad9d0ac2a4c37d28ac824c185e9101e70175e0c5f5ed",
+      "seed": 456,
+      "status": "PENDING"
+    },
+    {
+      "arm": "T",
+      "input_sha256": "66e71986b4092dc8cea73f89e667dbdb2327c499ec7de03b0632afa1638ab457",
+      "seed": 42,
+      "status": "PENDING"
+    },
+    {
+      "arm": "D",
+      "input_sha256": "66e71986b4092dc8cea73f89e667dbdb2327c499ec7de03b0632afa1638ab457",
+      "seed": 42,
+      "status": "PENDING"
+    },
+    {
+      "arm": "P",
+      "input_sha256": "77f1ff67355fb674edaa79d3a587da8ff67bf63d3b28ee65d48187179d8d6b35",
+      "seed": 123,
+      "status": "PENDING"
+    },
+    {
+      "arm": "T",
+      "input_sha256": "6c86df84801ecefb5a33176bfc877a8d779efdbf4ac60d915a3b6c4bd1144e58",
+      "seed": 456,
+      "status": "PENDING"
+    },
+    {
+      "arm": "D",
+      "input_sha256": "6c86df84801ecefb5a33176bfc877a8d779efdbf4ac60d915a3b6c4bd1144e58",
+      "seed": 456,
+      "status": "PENDING"
+    }
+  ],
+  "runtime": "RUNTIME_LOCK.json",
+  "runtime_sha256": "082b676fa076ed816414fad1f28751648baece23992efd029724978c3e089818",
+  "short": "SSH"
+}
