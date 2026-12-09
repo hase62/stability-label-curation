@@ -1,0 +1,176 @@
+{
+  "arm": "T",
+  "attempts": 10000,
+  "draws_artifact_sha256": "b339b491847d40e52d3bbe3a496421c6b9b92461b1b02e0dd93a0be500e2e6e0",
+  "rows": [
+    {
+      "cohort": "IMPROVE",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "cbb12a5674eb5fc08564eaf3b07f8c93d8e23f376d1f19c1eca069ea26c15b5a",
+      "key": "IMPROVE__A0201__EL20",
+      "n": 616,
+      "ordered_cohort_sha256": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "point": {
+        "AP": 0.04939808200444363,
+        "AUROC": 0.5577430972388956,
+        "PPV10": 0.1,
+        "PPV20": 0.1
+      },
+      "population": "A0201",
+      "positive": 21,
+      "saved_score_sha256": "9f519d9b7b0403cb32a5d950e9d1ca295d60f5bc020d8698f0b30198fe5b020b",
+      "stage": "EL20"
+    },
+    {
+      "cohort": "IMPROVE",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "668ed04621f19cdac3832c92279c538cb37a1c320e85d06b6c12751720ff4623",
+      "key": "IMPROVE__full__EL20",
+      "n": 7788,
+      "ordered_cohort_sha256": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "point": {
+        "AP": 0.03552733185643742,
+        "AUROC": 0.5069429433558599,
+        "PPV10": 0.0,
+        "PPV20": 0.1
+      },
+      "population": "full",
+      "positive": 227,
+      "saved_score_sha256": "9f519d9b7b0403cb32a5d950e9d1ca295d60f5bc020d8698f0b30198fe5b020b",
+      "stage": "EL20"
+    },
+    {
+      "cohort": "IMPROVE",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "a72238097f55496529f4860b33e57bb654604063d4460453a6584a49c5a269ab",
+      "key": "IMPROVE__largest_component_excluded__EL20",
+      "n": 5313,
+      "ordered_cohort_sha256": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "point": {
+        "AP": 0.03222442316726887,
+        "AUROC": 0.4820724729815639,
+        "PPV10": 0.0,
+        "PPV20": 0.05
+      },
+      "population": "largest_component_excluded",
+      "positive": 165,
+      "saved_score_sha256": "9f519d9b7b0403cb32a5d950e9d1ca295d60f5bc020d8698f0b30198fe5b020b",
+      "stage": "EL20"
+    },
+    {
+      "cohort": "IMPROVE",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "cbb12a5674eb5fc08564eaf3b07f8c93d8e23f376d1f19c1eca069ea26c15b5a",
+      "key": "IMPROVE__A0201__IM30",
+      "n": 616,
+      "ordered_cohort_sha256": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "point": {
+        "AP": 0.046732392518638644,
+        "AUROC": 0.5221288515406163,
+        "PPV10": 0.0,
+        "PPV20": 0.1
+      },
+      "population": "A0201",
+      "positive": 21,
+      "saved_score_sha256": "f531e5abce23a19b66191da7cdefc0d0079522c13c85a6a695cbbc8c30875625",
+      "stage": "IM30"
+    },
+    {
+      "cohort": "IMPROVE",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "668ed04621f19cdac3832c92279c538cb37a1c320e85d06b6c12751720ff4623",
+      "key": "IMPROVE__full__IM30",
+      "n": 7788,
+      "ordered_cohort_sha256": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "point": {
+        "AP": 0.03293833707427416,
+        "AUROC": 0.5130416518338075,
+        "PPV10": 0.0,
+        "PPV20": 0.1
+      },
+      "population": "full",
+      "positive": 227,
+      "saved_score_sha256": "f531e5abce23a19b66191da7cdefc0d0079522c13c85a6a695cbbc8c30875625",
+      "stage": "IM30"
+    },
+    {
+      "cohort": "IMPROVE",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "a72238097f55496529f4860b33e57bb654604063d4460453a6584a49c5a269ab",
+      "key": "IMPROVE__largest_component_excluded__IM30",
+      "n": 5313,
+      "ordered_cohort_sha256": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "point": {
+        "AP": 0.031663966981373526,
+        "AUROC": 0.4868963528054437,
+        "PPV10": 0.0,
+        "PPV20": 0.05
+      },
+      "population": "largest_component_excluded",
+      "positive": 165,
+      "saved_score_sha256": "f531e5abce23a19b66191da7cdefc0d0079522c13c85a6a695cbbc8c30875625",
+      "stage": "IM30"
+    },
+    {
+      "cohort": "Neo",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "531d71d0a58a72db44e30d708ab7896c322cdd50cb67264b3212c18c378ce6e2",
+      "key": "Neo__full__EL20",
+      "n": 267,
+      "ordered_cohort_sha256": "1927116dc37d0cce108f2ebe852e59562fd35a3a4938644e5f7f54faf8efe71a",
+      "point": {
+        "AP": 0.23939575619372347,
+        "AUROC": 0.503842940685046,
+        "PPV10": 0.2,
+        "PPV20": 0.35
+      },
+      "population": "full",
+      "positive": 57,
+      "saved_score_sha256": "0d148bbe045d1a123869a69f7fcc4c8ad82afa38363bfa7271eb5c0dcdabec34",
+      "stage": "EL20"
+    },
+    {
+      "cohort": "Neo",
+      "columns": [
+        "AP",
+        "AUROC"
+      ],
+      "draws_sha256": "531d71d0a58a72db44e30d708ab7896c322cdd50cb67264b3212c18c378ce6e2",
+      "key": "Neo__full__IM30",
+      "n": 267,
+      "ordered_cohort_sha256": "1927116dc37d0cce108f2ebe852e59562fd35a3a4938644e5f7f54faf8efe71a",
+      "point": {
+        "AP": 0.2494580023993057,
+        "AUROC": 0.49197994987468674,
+        "PPV10": 0.4,
+        "PPV20": 0.3
+      },
+      "population": "full",
+      "positive": 57,
+      "saved_score_sha256": "123875c228f2865f798696c63879fca380bfe7211497defb8da6a143e916cd2d",
+      "stage": "IM30"
+    }
+  ],
+  "seed": 123
+}

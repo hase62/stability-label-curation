@@ -1,0 +1,84 @@
+{
+  "batch": "202612062305",
+  "input_release_sha256": "57c07df766bb96afa8da5100ccebd6e21da02e07b30d0d939c6bf64ffc675e6a",
+  "machine": "WIN_WSL2",
+  "owner_matrix_sha256": "ec81f39200343320607061d1988ebe97d558352e15b0cf967bb3bf75f02745c0",
+  "protocol_sha256": "da3922fa5f1a8ffe0e8f3ff75e758dbdbe4cfa6e785280d91ea74b885b5d132e",
+  "results": [
+    {
+      "arm": "R3",
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "R5",
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "R1",
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "R3",
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "R5",
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "UP_perm",
+      "seed": 42,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "UP_perm",
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "UP_perm",
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "AUX_perm",
+      "seed": 42,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "AUX_perm",
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "AUX_perm",
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "P",
+      "seed": 42,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "T",
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "D",
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "P",
+      "seed": 456,
+      "status": "COMPLETE"
+    }
+  ]
+}
