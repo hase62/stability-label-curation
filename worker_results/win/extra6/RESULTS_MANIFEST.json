@@ -1,0 +1,82 @@
+{
+  "authorization_sha256": "57f02441846413704678f1f598b7fff1332fbe7b0e94c74f2b0a101b2cd980bc",
+  "batch": "202612062305",
+  "input_release_sha256": "57c07df766bb96afa8da5100ccebd6e21da02e07b30d0d939c6bf64ffc675e6a",
+  "machine": "WIN_WSL2",
+  "owner_matrix_sha256": "ec81f39200343320607061d1988ebe97d558352e15b0cf967bb3bf75f02745c0",
+  "protocol_sha256": "da3922fa5f1a8ffe0e8f3ff75e758dbdbe4cfa6e785280d91ea74b885b5d132e",
+  "results": [
+    {
+      "arm": "R4",
+      "input_sha256": "b1feacfabfd2b2421b345b3f10ac7c62a7cacf2518e980ec1faffcd48dcd1e3d",
+      "score_hashes": {
+        "R4_456_EL20_IMPROVE.jsonl": "5292aaf1d5266c9a87a2a487c74a8a070e731fdc495b3894d54d15bc3620b30a",
+        "R4_456_EL20_Neo.jsonl": "53e56044f4ace2a75fa4b59482a5b659d564d2c1d42f422b5263866547368215",
+        "R4_456_IM30_IMPROVE.jsonl": "c3b78ca40aa9bd875c8029e5445480b287e2207186e9927f85a7a75b8338e422",
+        "R4_456_IM30_Neo.jsonl": "dc3070a6fc8572ecacc37e69ac1db3c04ca4ffecb0581ba08f28619d81057553"
+      },
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "UP",
+      "input_sha256": "ded148f9ea8edd0d48f9ad9d0ac2a4c37d28ac824c185e9101e70175e0c5f5ed",
+      "score_hashes": {
+        "UP_456_EL20_IMPROVE.jsonl": "02486b55b2e72b04d11082282b59363ff77314a15e6a402c068476f1261e9e86",
+        "UP_456_EL20_Neo.jsonl": "96af2d150ec92da7ab7c558a41c76a99bd028201063a10c3056ca8e9c26b203e",
+        "UP_456_IM30_IMPROVE.jsonl": "7beabfc12244056469dd4e50a4dc9fe4d5c47715f49e5a3ca62c20d493644322",
+        "UP_456_IM30_Neo.jsonl": "531c5f588d4749fcafb630671c2b18a52f98e750ef906e10014811334cb7cfea"
+      },
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "AUX",
+      "input_sha256": "f2ee3329380286ccbfaa5f9feb5ef74eb1b2a8b349be74514c51b9ae68ae113a",
+      "score_hashes": {
+        "AUX_123_EL20_IMPROVE.jsonl": "ce5013c81ebc8dc1fabedffcc9ccc83e138ab8faf881b38c8e609f785d4f5c50",
+        "AUX_123_EL20_Neo.jsonl": "9681910052e97a663277f5105831c7885dc7fe045115a4d44c1e40d2430218ff",
+        "AUX_123_IM30_IMPROVE.jsonl": "41318e81403fb2961ce8d3cd28d439300cf76706224b76fe21ccce1f1ad7fa16",
+        "AUX_123_IM30_Neo.jsonl": "4136406e1b5b9dd46365505d6cdfa782eb63f9ae695106a13cb555804818b5d3"
+      },
+      "seed": 123,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "T",
+      "input_sha256": "6c86df84801ecefb5a33176bfc877a8d779efdbf4ac60d915a3b6c4bd1144e58",
+      "score_hashes": {
+        "T_456_EL20_IMPROVE.jsonl": "9673238d6de93079d24f5c46075a9cbcb8a0c146af6a913c968f0e2e047cee81",
+        "T_456_EL20_Neo.jsonl": "16cfb3b0690e94020c0bf1d1a53192bc7d5214368585dc3ccc9ba2a0ee0f28da",
+        "T_456_IM30_IMPROVE.jsonl": "1404a64defc71a0ce699d8d291cd2b13794a8e7d1f3037e0c3d6fa6f9979bdf8",
+        "T_456_IM30_Neo.jsonl": "f40377f65fac153888c1d8a8a1cf1d822973b0c9085ea08842b4881b24868478"
+      },
+      "seed": 456,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "D",
+      "input_sha256": "66e71986b4092dc8cea73f89e667dbdb2327c499ec7de03b0632afa1638ab457",
+      "score_hashes": {
+        "D_42_EL20_IMPROVE.jsonl": "3e832e34f2b794543f4860232aec415eaf26d3195cc22387a33d558c7f591a9f",
+        "D_42_EL20_Neo.jsonl": "fa91163a8c6db0fd90693ce11e0abefe434d0ffcd179d672b0a8dc75ceb781cb",
+        "D_42_IM30_IMPROVE.jsonl": "e8c79ca7525381e798daa23228b30e98a42cd6b206ccd46fbe119561f2e81323",
+        "D_42_IM30_Neo.jsonl": "d8b415f9e33b74c52399a6c94fcd13b9b4972b367ee4626f474c06b56389d0e7"
+      },
+      "seed": 42,
+      "status": "COMPLETE"
+    },
+    {
+      "arm": "P",
+      "input_sha256": "77f1ff67355fb674edaa79d3a587da8ff67bf63d3b28ee65d48187179d8d6b35",
+      "score_hashes": {
+        "P_123_EL20_IMPROVE.jsonl": "1f8541d141e8784edacca2efe7d7af02c871dce7cd7c908ae264c7b1aabc0c77",
+        "P_123_EL20_Neo.jsonl": "d8406e40d4db5389275fd7cde4ce1be36fea2dc324a5c98fd3b6f8fe01383171",
+        "P_123_IM30_IMPROVE.jsonl": "82722e61a39fab5580a84b0e48eb989675fc7d80fd8dc232603c2cf4028b924a",
+        "P_123_IM30_Neo.jsonl": "0cb3f54205e28d3945c644b6f0fddbf87af7981a29157d12fba550a13f876387"
+      },
+      "seed": 123,
+      "status": "COMPLETE"
+    }
+  ]
+}
