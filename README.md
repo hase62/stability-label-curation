@@ -4,12 +4,12 @@ We tested whether stability-informed supervision during eluted-ligand training o
 
 ## Study data and reproducibility
 
-The current manuscript contains **Tables 1–3, Figures 1–3, Supplementary Tables S1–S15, and Supplementary Figures S1–S11**. Use the two fixed versions below to obtain the analysis inputs and source data corresponding to each part of the manuscript.
+The current manuscript contains **Tables 1–3, Figures 1–4, Supplementary Tables S1–S15, and Supplementary Figures S1–S10**. Use the two fixed versions below to obtain the analysis inputs and source data corresponding to each part of the manuscript.
 
 | Manuscript items | Fixed Git tag | Source data and analysis guide |
 | --- | --- | --- |
 | Tables 1–2 and S1–S13, Figures 1–2 and S1–S10 | [`el20-im30-v1.0.3`](https://github.com/hase62/stability-label-curation/tree/el20-im30-v1.0.3) | [Source-data index](https://github.com/hase62/stability-label-curation/blob/el20-im30-v1.0.3/manuscript/source_data/index.tsv) and [original execution guide](https://github.com/hase62/stability-label-curation/blob/el20-im30-v1.0.3/docs/HLA_EL20_IM30_REPRODUCTION.md) |
-| Tables 3, S14, S15 and Figures 3, S11 | [`el20-im30-all-interventions-v1.0.0`](https://github.com/hase62/stability-label-curation/tree/el20-im30-all-interventions-v1.0.0) | [Published metrics and figure data](https://github.com/hase62/stability-label-curation/tree/el20-im30-all-interventions-v1.0.0/experiments/el20_im30_followup/results), [figure-by-figure and table-by-table guide](experiments/el20_im30_followup/results/README.md), and [follow-up analysis workflow](experiments/el20_im30_followup/README.md) |
+| Tables 3, S14, S15 and Figures 3–4 | [`el20-im30-all-interventions-v1.0.0`](https://github.com/hase62/stability-label-curation/tree/el20-im30-all-interventions-v1.0.0) | [Published metrics and figure data](https://github.com/hase62/stability-label-curation/tree/el20-im30-all-interventions-v1.0.0/experiments/el20_im30_followup/results), [figure-by-figure and table-by-table guide](experiments/el20_im30_followup/results/README.md), and [follow-up analysis workflow](experiments/el20_im30_followup/README.md) |
 
 The follow-up uses the original unit-weight fits as references and evaluates additional stability-informed interventions under the same EL20→IM30 framework.
 
@@ -17,7 +17,7 @@ The follow-up uses the original unit-weight fits as references and evaluates add
 
 - **Table 2.** The [CPU recheck release](https://github.com/hase62/stability-label-curation/releases/tag/hla-manuscript-recheck-v1) reconstructs the 20 mean paired AP contrasts and conditional intervals from saved scores and the specified public inputs.
 - **Figures 1–2 and S1–S10.** Check out the baseline tag and install the [rendering dependencies](configs/hla_reproduction/requirements-render.txt). Run `python3 scripts/hla_reproduction/render_published.py manuscript/source_data ../study-figures` from the repository root. The [distance-threshold guide](docs/IMPROVE_DISTANCE_SENSITIVITY.md) documents the Table S13 reanalysis.
-- **Tables 3, S14, S15 and Figures 3, S11.** Use the [follow-up results guide](experiments/el20_im30_followup/results/README.md) to find the contrasts, populations, endpoints, and units in the archived CSVs.
+- **Tables 3, S14, S15 and Figures 3–4.** Use the [follow-up results guide](experiments/el20_im30_followup/results/README.md) to find the contrasts, populations, endpoints, and units in the archived CSVs.
 
 ### Refit with the study inputs
 
