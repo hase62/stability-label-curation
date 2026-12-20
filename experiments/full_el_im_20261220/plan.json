@@ -1,0 +1,21 @@
+{
+  "experiment": "full-el-im-20261220-v1",
+  "roles": {
+    "Z790": [["R1_42","H_123","A_456","R4_42","R5_42","R2_123","R3_456"]],
+    "Z690-1": [
+      ["A_42","R1_123","H_456","R2_42","R3_123","R4_456","R5_456"],
+      ["H_42","A_123","R1_456","R3_42","R4_123","R5_123","R2_456"]
+    ]
+  },
+  "optimizer": {"lr":0.00005,"betas":[0.9,0.999],"eps":1e-8,"weight_decay":0.01},
+  "batch_size": 16,
+  "EL_negfrac": 0.99,
+  "epochs": {"EL":20,"IM":30},
+  "seeds": [42,123,456],
+  "exclusion_seeds": [20264101,20264102,20264103,20264104,20264105],
+  "split_seed": 42,
+  "bootstrap_seed": 262742,
+  "draws": 10000,
+  "contrasts": ["H_minus_R_mean","H_minus_A","R_mean_minus_A"],
+  "historical_public_commit": "d0fa07573f53abbb78fcae1224921408c2944ac4"
+}

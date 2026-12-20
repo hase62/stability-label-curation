@@ -1,0 +1,69 @@
+{
+  "cohorts": {
+    "IMPROVE": {
+      "draws": "668ed04621f19cdac3832c92279c538cb37a1c320e85d06b6c12751720ff4623",
+      "groups": "922cc3aca3ebbc36d4cec8bc77660e16f38e3c513db867dec24497d987dbc63e",
+      "identity": "33fbad5f142a93d0803b39800fa3dcb71437320c4134e92594080830b6f26986",
+      "ids": "8118663ebf5c23de8f36a7a7c15aa0247a0609e04ade927657528d2986f6fee9",
+      "outcomes": "64ed767d65e4e5f9895b1062f9ff160054d1d29b9b460d7bd3e8037279e31709"
+    },
+    "Neo": {
+      "draws": "531d71d0a58a72db44e30d708ab7896c322cdd50cb67264b3212c18c378ce6e2",
+      "groups": "cac2d904617b88682418f7294d8c2d2e2aa6ba1bb1dbe5cdc5cb9394597346ee",
+      "identity": "1927116dc37d0cce108f2ebe852e59562fd35a3a4938644e5f7f54faf8efe71a",
+      "ids": "9199c11b764c5e4913068125027c382d8229efc0020af743b37ed75bf6673bf7",
+      "outcomes": "b109ac92fa243466503dfbd159ed8cce2d8036e128478f9c7509922745c263c4"
+    }
+  },
+  "environment": {
+    "cuda": "13.0",
+    "cudnn": 92000,
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.13.5",
+    "torch": "2.13.0+cu130"
+  },
+  "historical_partition": "ec065f1d42b6c36149e42f7c7110cb956000bc229e9f14ea74d10107604bc1b5",
+  "initial_state": {
+    "123": "be728133371c247556991320f3ff4acfe65d9467afed26c5ec1af66b3bb1783e",
+    "42": "33eb04b160581aff57e3b876d7819705472f77f9b32f880ce5bf616e74e103be",
+    "456": "5fcd650ebb3bda39e31dc6986089f368231663084eac76c92facb8c0757eb7fd"
+  },
+  "mask_ids": {
+    "A": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "H": "258362d976260d14927fa0800e2740b36e15060c0d938e66617b2357ce681d5a",
+    "R1": "fdaee99a3b8376f6c285fd11c2136ed868719c7744d54f4e271a6d36424d253f",
+    "R2": "bab6e15a23fc00d051af1ef9d3e920b0e5a2120ab2de343b804a6bae003401cb",
+    "R3": "d019aa4c3d8b0eb8873cfa4d2a5b54116d110be0f52c7338f778e6b288c436eb",
+    "R4": "5e3cfe993b58d2b0b05abf249e43f8cfa0910a143fa190ba42d00e2df917846c",
+    "R5": "579ffcedebadb8e613d975f439d53fefa8b80b35bc2454e488aacecde97bcbf5"
+  },
+  "prepared": {
+    "EL_train.npy": "a65903faffad343cfcf85f68ab750568681b2685990fdd2ba32d4235a2659073",
+    "EL_validation.npy": "bc7a60f72d7fbd07a95f2e7173be3dfac2eaa73079618e847ba8dd97b8e798c9",
+    "IMPROVE.json": "49f8ca0e850953ab3a38aceb4bf073d4704bbcbd91fb338738baabc526a3ac00",
+    "IMPROVE_draws.npy": "fb42f1a5ea7c550f68762227a6803410d6c31e9808cc32f68efdbb85d695a95e",
+    "IM_train.npy": "0216b9bced9aa37b4e992f34c24502715eebea174ee4213367fc1eb008241d96",
+    "Neo.json": "5d4a5839bde6359dc4b74c129fab177dc839d3ad6d6c8623933fcb72d3ed8de6",
+    "Neo_draws.npy": "5178749f36f0f654594bedfc9079224149eca8a970f3bba697f5e761ede3be6c",
+    "alleles.json": "db13880fe448f9030d0508813097b445f0d05cff3289c2d67ea4a794ada75e4c",
+    "mask_id_hashes.json": "62108ed60673b786cc3fd3e88f5f1b4c4a6dad8d3b86ddd4b6f5360fb1da8937",
+    "masks.json": "21c51068a54d93aec9d54dc8e63e7ed69f2e80b3509fd1fbaac2aad2c381af4e",
+    "peptides.npy": "0932e7fb0d368426ad20b733e11f9d84167b016fd3e8489cf2059ef20fefb45f",
+    "population_by_stratum.csv": "7c0315e12a15b5b35633dd67b34c8adbb3aea5fd13b9692eae16959ca2d69e96",
+    "population_flow.json": "0a2e870930d8bb892db7c76a627c0c6b471fffd2018b762943c1153337c7111c",
+    "sampler.json": "8374efc1d32e5d9333a2f0a5328a766a76de3caa3d8ea51d61e15c6392af3d14"
+  },
+  "sources": {
+    "bigmhc_v4": "0d152a452756cf2e0014ffced6afc25118e7c11cf1f626b26e49f50f79edffaa",
+    "dtu": "5f2c6e82d198705a66974b4e42a0ed1412124c4b1e8f7033c7cd43bbdac07f67",
+    "improve": "adf02eb5054a8aa4b6eccd3b6e0ff1200889d41ae05655fd6e55c5c347f720d9",
+    "improve_crosscheck": "ee837eb8ee1d6d42320ad49f33b5f2b159640dcba6e70da794b59b2e9bb64d2d",
+    "reference": "cd1fa24fb4c9fc0ee592a3d753458c4e3abed0d5cc4ca76e325aa274df8e900a",
+    "source_bigmhc": "d3db4ac31abc478c7427295826ac2788d9cafc06e8e301fd2feb53fedb85fc8f",
+    "source_dataset": "64de083639fc85700e6d459e81205553d29b6d45fea459367a2cc740ad702a22",
+    "source_encseq": "ad39102ee0b08f46bf55e94cb30e631aa3e55e6413908ab8b972d2e451aa507d",
+    "source_mhcuid": "a108eb5b4ebd4b52fa8f2bfbfd64d5fe2a396a07eeea24e0cb76f1dd8a37da11"
+  },
+  "teacher_sha256": "c95c0c5a4f701dc8c1c618595bf3b6a21ed65bd91d505994b8133bf52500d125"
+}

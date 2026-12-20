@@ -28,3 +28,8 @@ The [baseline source manifest](configs/hla_reproduction/sources.json) and [follo
 For subsequent work, add new public numerical sources to the corresponding experiment, update its results index and link it here. Use a new tag to identify a new frozen version.
 
 [Development history](docs/PROJECT_DEVELOPMENT_HISTORY.md)
+
+### Expanded EL20 → IM30 follow-up
+
+The [full EL benchmark](experiments/full_el_im_20261220/README.md) fixes a separate
+21-fit experiment using the eligible BigMHC v4 EL and IM training populations.
