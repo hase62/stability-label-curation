@@ -1,0 +1,19 @@
+{
+  "experiment": "full-el-im-20261220-v1",
+  "files": {
+    "README.md": "846f755c95525f46b2e9862002c7fb01778193ed2501a45b9557f454801a6584",
+    "inputs.lock.json": "32c8b12dce3f7d5624923622a29997494827644c180bceb4ebdeeddf31f997b7",
+    "inputs.py": "13e48fc8dc4c5d48d533f21774643c6928b21d6cb328e6bde91ed6bb61ccfda8",
+    "plan.json": "275d8282e4b25481fdf1ae5084eb73f6b1397e6ebd836e218582b23fd4ba428c",
+    "protocol.py": "83407b8515b7fae1fd468da039bf1372025612ca29f049276f12e869d02c8958",
+    "report.py": "3067615b65153ee16d4df03fdc921a90a0ab28f6833d6ffb1d7f3961afa23312",
+    "results.py": "a5554e018d5376894e6b1726191b64f1f72926ffed966633e6c1b4ae122a9470",
+    "run.py": "0045eb00c960c9d13e1ef12d1b28d3ec6c67b6e986f053ec551df1da19fcfcbe",
+    "tests/test_full_el.py": "ebcdf44ac1950213c850eb0be7a9c65741ff279f20970823fcd72f7b24447266",
+    "training.py": "ee392b1a75636619eb1a916616d539697c9feb925dd37a4d8b903a14d8e20230"
+  },
+  "implementation_commit": "e4b6b8ddf2dcccc0b14f4621445d1d63cb70f8ab",
+  "inputs_lock_sha256": "32c8b12dce3f7d5624923622a29997494827644c180bceb4ebdeeddf31f997b7",
+  "plan_sha256": "275d8282e4b25481fdf1ae5084eb73f6b1397e6ebd836e218582b23fd4ba428c",
+  "status": "FROZEN"
+}
