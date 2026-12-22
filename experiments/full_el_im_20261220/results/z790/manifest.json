@@ -2,6 +2,7 @@
   "experiment": "full-el-im-20261220-v1",
   "implementation": "e4b6b8ddf2dcccc0b14f4621445d1d63cb70f8ab",
   "keys": {
+    "H_123": "504c7abd64bbba99def319c320abfb1f2dbf60ee13a4aaff69b3eb68aa86a327",
     "R1_42": "65e0433c1aef088bb82aa2619b213ad0a227b52f1a6f9fad4d60e28c4700aef6"
   },
   "role": "Z790"
