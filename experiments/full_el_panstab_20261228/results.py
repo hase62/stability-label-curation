@@ -338,25 +338,8 @@ def git_command(args,cwd=REPO):
 
 
 def published_tree(run):
-    """Isolate Git operations from the scientific checkout and the other machine's writes."""
-    repo = run/"publication"
-    if not repo.is_dir():
-        subprocess.run(["git","clone","--no-tags","--single-branch","--branch","main","--no-checkout",
-                        git("remote","get-url","origin"),str(repo)],check=True,timeout=150)
-    git_command(["fetch","--no-tags","origin","main"],repo)
-    head = git("rev-parse","origin/main",cwd=repo)
-    tree = run/"downloaded"/head
-    if not tree.exists():
-        zip_bytes = subprocess.check_output(["git","-C",str(repo),"archive","--format=zip",head,"--",str(RESULT_PATH.parent)])
-        destination = tree.with_name(head+".incoming")
-        destination.mkdir(parents=True,exist_ok=True)
-        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
-            for item in z.infolist():
-                need(Path(item.filename).is_relative_to(RESULT_PATH.parent) and ".." not in Path(item.filename).parts,
-                     "Unexpected source in public results snapshot")
-            z.extractall(destination)
-        destination.rename(tree)
-    return repo,head,tree
+    from remote_snapshot import fetch
+    return fetch(run)
 
 
 def publish(run, category, sources):

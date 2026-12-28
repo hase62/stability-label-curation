@@ -86,6 +86,22 @@ class FrozenRecipe(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"Unsafe ZIP member"):
                 inspect_zip(path,Path(root)/"out")
 
+    def test_remote_snapshot_extracts_experiment_tree_and_refuses_traversal(self):
+        import io
+        from remote_snapshot import unpack_experiment
+        with tempfile.TemporaryDirectory() as root:
+            data = io.BytesIO()
+            with zipfile.ZipFile(data,"w") as archive:
+                archive.writestr("results/z790/manifest.json",b"{}")
+            path = Path(root)
+            unpack_experiment(data.getvalue(),path)
+            self.assertEqual((path/"results/z790/manifest.json").read_bytes(),b"{}")
+            data = io.BytesIO()
+            with zipfile.ZipFile(data,"w") as archive:
+                archive.writestr("../escape",b"unsafe")
+            with self.assertRaisesRegex(ValueError,"Unsafe public snapshot entry"):
+                unpack_experiment(data.getvalue(),path)
+
     def test_full_integration_and_partial_refusal(self):
         import numpy as np
         from protocol import ARMS, KEYS, rows

@@ -82,3 +82,25 @@ The pipeline writes the integrated report, figures and source data to the author
 ZIP. [The public results directory](results/) holds permitted releases once
 available. Approval for the downstream BigMHC tables does not authorize publication
 of the licensed predictor, its predictions or its numerical validation.
+
+
+### GitHub transport update for the December 28 mask handoff
+
+The first sealed checkout includes a remote archive reader that rejects a
+Git-generated ancestor directory. Keep using the commit in `IMPLEMENTATION.json`
+for training and evaluation. Use `collect_pinned.py` from the separately published
+operations checkout to attach the corrected GitHub transport. It leaves the archived
+scientific runner, scores and recorded implementation commit intact.
+
+After verifying the handoff and running the GPU smoke check from the pinned source,
+start the lanes and collector together from the operations checkout:
+
+```bash
+python collect_pinned.py --source <pinned_checkout>/experiments/full_el_panstab_20261228 \
+  start --role Z690-1 --plot-python <pinned_plot_python>
+```
+
+If the lanes are already running, stop only the old collector after identifying the
+PID from `supervisors/postprocess.json`. Start the new collector using the same
+wrapper and `postprocess` instead of `start`. It obtains the same exclusive
+collection lock. For the coordinator, use `--role Z790`.
