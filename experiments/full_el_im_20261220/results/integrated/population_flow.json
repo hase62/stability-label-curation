@@ -1,0 +1,519 @@
+{
+  "EL": {
+    "after": {
+      "improve_0_2": 0,
+      "neo_exact": 0
+    },
+    "eligible": 15322512,
+    "exclusions": [
+      {
+        "label": 0,
+        "n": 42,
+        "reason": "historical_IM_development"
+      },
+      {
+        "label": 1,
+        "n": 13,
+        "reason": "historical_IM_development"
+      },
+      {
+        "label": 0,
+        "n": 1,
+        "reason": "historical_IM_selection"
+      },
+      {
+        "label": 1,
+        "n": 10,
+        "reason": "historical_IM_selection"
+      },
+      {
+        "label": 0,
+        "n": 1799,
+        "reason": "improve_0_2"
+      },
+      {
+        "label": 1,
+        "n": 202,
+        "reason": "improve_0_2"
+      },
+      {
+        "label": 1,
+        "n": 3,
+        "reason": "invalid_peptide"
+      },
+      {
+        "label": 0,
+        "n": 2,
+        "reason": "neo_exact"
+      },
+      {
+        "label": 1,
+        "n": 1,
+        "reason": "neo_exact"
+      }
+    ],
+    "n": 15324585,
+    "overlap_after_historical_exclusions": [
+      {
+        "label": 0,
+        "n": 22,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 1,
+        "n": 4,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 0,
+        "n": 795,
+        "predicate": "improve_distance_1"
+      },
+      {
+        "label": 1,
+        "n": 78,
+        "predicate": "improve_distance_1"
+      },
+      {
+        "label": 0,
+        "n": 982,
+        "predicate": "improve_distance_2"
+      },
+      {
+        "label": 1,
+        "n": 120,
+        "predicate": "improve_distance_2"
+      },
+      {
+        "label": 0,
+        "n": 2,
+        "predicate": "neo_exact"
+      },
+      {
+        "label": 1,
+        "n": 1,
+        "predicate": "neo_exact"
+      }
+    ],
+    "overlap_before": [
+      {
+        "label": 0,
+        "n": 22,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 1,
+        "n": 4,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 0,
+        "n": 795,
+        "predicate": "improve_distance_1"
+      },
+      {
+        "label": 1,
+        "n": 78,
+        "predicate": "improve_distance_1"
+      },
+      {
+        "label": 0,
+        "n": 982,
+        "predicate": "improve_distance_2"
+      },
+      {
+        "label": 1,
+        "n": 120,
+        "predicate": "improve_distance_2"
+      },
+      {
+        "label": 0,
+        "n": 2,
+        "predicate": "neo_exact"
+      },
+      {
+        "label": 1,
+        "n": 1,
+        "predicate": "neo_exact"
+      }
+    ],
+    "positive": 259298
+  },
+  "IM": {
+    "after": {
+      "improve_0_2": 0,
+      "neo_exact": 0
+    },
+    "eligible": 6122,
+    "exclusions": [
+      {
+        "label": 0,
+        "n": 23,
+        "reason": "historical_IM_development"
+      },
+      {
+        "label": 1,
+        "n": 34,
+        "reason": "historical_IM_development"
+      },
+      {
+        "label": 0,
+        "n": 5,
+        "reason": "improve_0_2"
+      },
+      {
+        "label": 1,
+        "n": 1,
+        "reason": "improve_0_2"
+      }
+    ],
+    "n": 6185,
+    "overlap_after_historical_exclusions": [
+      {
+        "label": 0,
+        "n": 4,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 1,
+        "n": 1,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 0,
+        "n": 1,
+        "predicate": "improve_distance_2"
+      }
+    ],
+    "overlap_before": [
+      {
+        "label": 0,
+        "n": 4,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 1,
+        "n": 1,
+        "predicate": "improve_distance_0"
+      },
+      {
+        "label": 0,
+        "n": 1,
+        "predicate": "improve_distance_2"
+      }
+    ],
+    "positive": 1407
+  },
+  "mask": {
+    "by_stratum": {
+      "HLA-A*01:01|9": {
+        "excluded": 179,
+        "original_positive": 1799,
+        "remaining_positive": 1620
+      },
+      "HLA-A*02:01|9": {
+        "excluded": 635,
+        "original_positive": 6353,
+        "remaining_positive": 5718
+      },
+      "HLA-A*02:03|9": {
+        "excluded": 149,
+        "original_positive": 1499,
+        "remaining_positive": 1350
+      },
+      "HLA-A*02:11|9": {
+        "excluded": 8,
+        "original_positive": 82,
+        "remaining_positive": 74
+      },
+      "HLA-A*03:01|9": {
+        "excluded": 183,
+        "original_positive": 1838,
+        "remaining_positive": 1655
+      },
+      "HLA-A*11:01|9": {
+        "excluded": 173,
+        "original_positive": 1738,
+        "remaining_positive": 1565
+      },
+      "HLA-A*23:01|9": {
+        "excluded": 58,
+        "original_positive": 585,
+        "remaining_positive": 527
+      },
+      "HLA-A*24:02|9": {
+        "excluded": 266,
+        "original_positive": 2665,
+        "remaining_positive": 2399
+      },
+      "HLA-A*24:07|9": {
+        "excluded": 76,
+        "original_positive": 762,
+        "remaining_positive": 686
+      },
+      "HLA-A*25:01|9": {
+        "excluded": 26,
+        "original_positive": 269,
+        "remaining_positive": 243
+      },
+      "HLA-A*26:01|9": {
+        "excluded": 45,
+        "original_positive": 458,
+        "remaining_positive": 413
+      },
+      "HLA-A*29:02|9": {
+        "excluded": 401,
+        "original_positive": 4018,
+        "remaining_positive": 3617
+      },
+      "HLA-A*30:01|9": {
+        "excluded": 25,
+        "original_positive": 257,
+        "remaining_positive": 232
+      },
+      "HLA-A*30:02|9": {
+        "excluded": 9,
+        "original_positive": 98,
+        "remaining_positive": 89
+      },
+      "HLA-A*31:01|9": {
+        "excluded": 64,
+        "original_positive": 649,
+        "remaining_positive": 585
+      },
+      "HLA-A*32:01|9": {
+        "excluded": 76,
+        "original_positive": 766,
+        "remaining_positive": 690
+      },
+      "HLA-A*33:03|9": {
+        "excluded": 123,
+        "original_positive": 1239,
+        "remaining_positive": 1116
+      },
+      "HLA-A*66:01|9": {
+        "excluded": 8,
+        "original_positive": 87,
+        "remaining_positive": 79
+      },
+      "HLA-A*68:01|9": {
+        "excluded": 52,
+        "original_positive": 527,
+        "remaining_positive": 475
+      },
+      "HLA-A*74:01|9": {
+        "excluded": 97,
+        "original_positive": 976,
+        "remaining_positive": 879
+      },
+      "HLA-B*07:02|9": {
+        "excluded": 457,
+        "original_positive": 4571,
+        "remaining_positive": 4114
+      },
+      "HLA-B*08:01|9": {
+        "excluded": 228,
+        "original_positive": 2285,
+        "remaining_positive": 2057
+      },
+      "HLA-B*15:01|9": {
+        "excluded": 355,
+        "original_positive": 3559,
+        "remaining_positive": 3204
+      },
+      "HLA-B*15:02|9": {
+        "excluded": 133,
+        "original_positive": 1336,
+        "remaining_positive": 1203
+      },
+      "HLA-B*15:10|9": {
+        "excluded": 96,
+        "original_positive": 965,
+        "remaining_positive": 869
+      },
+      "HLA-B*15:17|9": {
+        "excluded": 7,
+        "original_positive": 71,
+        "remaining_positive": 64
+      },
+      "HLA-B*18:01|9": {
+        "excluded": 77,
+        "original_positive": 772,
+        "remaining_positive": 695
+      },
+      "HLA-B*27:02|9": {
+        "excluded": 107,
+        "original_positive": 1071,
+        "remaining_positive": 964
+      },
+      "HLA-B*27:03|9": {
+        "excluded": 39,
+        "original_positive": 393,
+        "remaining_positive": 354
+      },
+      "HLA-B*27:05|9": {
+        "excluded": 215,
+        "original_positive": 2151,
+        "remaining_positive": 1936
+      },
+      "HLA-B*35:01|9": {
+        "excluded": 95,
+        "original_positive": 958,
+        "remaining_positive": 863
+      },
+      "HLA-B*35:03|9": {
+        "excluded": 74,
+        "original_positive": 749,
+        "remaining_positive": 675
+      },
+      "HLA-B*35:08|9": {
+        "excluded": 8,
+        "original_positive": 89,
+        "remaining_positive": 81
+      },
+      "HLA-B*39:01|9": {
+        "excluded": 54,
+        "original_positive": 541,
+        "remaining_positive": 487
+      },
+      "HLA-B*39:10|9": {
+        "excluded": 0,
+        "original_positive": 2,
+        "remaining_positive": 2
+      },
+      "HLA-B*40:01|9": {
+        "excluded": 140,
+        "original_positive": 1405,
+        "remaining_positive": 1265
+      },
+      "HLA-B*41:01|9": {
+        "excluded": 26,
+        "original_positive": 261,
+        "remaining_positive": 235
+      },
+      "HLA-B*42:01|9": {
+        "excluded": 162,
+        "original_positive": 1628,
+        "remaining_positive": 1466
+      },
+      "HLA-B*44:05|9": {
+        "excluded": 0,
+        "original_positive": 2,
+        "remaining_positive": 2
+      },
+      "HLA-B*45:01|9": {
+        "excluded": 84,
+        "original_positive": 846,
+        "remaining_positive": 762
+      },
+      "HLA-B*46:01|9": {
+        "excluded": 110,
+        "original_positive": 1104,
+        "remaining_positive": 994
+      },
+      "HLA-B*51:01|9": {
+        "excluded": 174,
+        "original_positive": 1741,
+        "remaining_positive": 1567
+      },
+      "HLA-B*54:01|9": {
+        "excluded": 57,
+        "original_positive": 575,
+        "remaining_positive": 518
+      },
+      "HLA-B*55:01|9": {
+        "excluded": 70,
+        "original_positive": 702,
+        "remaining_positive": 632
+      },
+      "HLA-B*56:01|9": {
+        "excluded": 87,
+        "original_positive": 878,
+        "remaining_positive": 791
+      },
+      "HLA-B*57:01|9": {
+        "excluded": 396,
+        "original_positive": 3964,
+        "remaining_positive": 3568
+      },
+      "HLA-B*57:02|9": {
+        "excluded": 0,
+        "original_positive": 5,
+        "remaining_positive": 5
+      },
+      "HLA-B*57:03|9": {
+        "excluded": 228,
+        "original_positive": 2287,
+        "remaining_positive": 2059
+      },
+      "HLA-B*58:01|9": {
+        "excluded": 147,
+        "original_positive": 1477,
+        "remaining_positive": 1330
+      }
+    },
+    "eligible_historical": 63053,
+    "eligible_ids_added": 0,
+    "eligible_positive": 63053,
+    "excluded": 6279,
+    "excluded_fraction_of_all_positives": 0.026930929179247873,
+    "full_fit_positive": 233152,
+    "historical_ids_removed": 0,
+    "labels_changed": 0,
+    "missing_or_outside_positive": 0,
+    "mode": "restored_original_eligible_pool",
+    "negative_excluded": 0,
+    "rank_reference": "EL fit positives, supported nine-mers",
+    "ranks_recomputed": false
+  },
+  "old_subsets": {
+    "EL_train": [
+      1308196,
+      63053
+    ],
+    "EL_validation": [
+      145371,
+      7006
+    ],
+    "IM_train": [
+      3428,
+      955
+    ]
+  },
+  "partitions": {
+    "EL_train": [
+      13790251,
+      233152
+    ],
+    "EL_validation": [
+      1532261,
+      25917
+    ],
+    "IM_train": [
+      6122,
+      1372
+    ]
+  },
+  "teacher_exact": [
+    {
+      "cohort": "IMPROVE",
+      "partition": "train",
+      "rows": 0
+    },
+    {
+      "cohort": "IMPROVE",
+      "partition": "validation",
+      "rows": 0
+    },
+    {
+      "cohort": "Neo",
+      "partition": "train",
+      "rows": 0
+    },
+    {
+      "cohort": "Neo",
+      "partition": "validation",
+      "rows": 0
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+See the Full EL experiment README and pinned launch manifest. Public result packets contain aggregate metrics and aligned bootstrap draws. Reconstruct row-level inputs locally according to the source licenses.

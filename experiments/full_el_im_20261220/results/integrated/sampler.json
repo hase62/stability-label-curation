@@ -1,0 +1,422 @@
+{
+  "A": {
+    "8": {
+      "batches": 17272,
+      "negative": 3083392,
+      "positive": 17272,
+      "rows": 3100664,
+      "sampled_negative": 276352,
+      "sampled_positive": 17272
+    },
+    "9": {
+      "batches": 132442,
+      "negative": 3173159,
+      "positive": 132442,
+      "rows": 3305601,
+      "sampled_negative": 2119072,
+      "sampled_positive": 132442
+    },
+    "10": {
+      "batches": 43387,
+      "negative": 3109216,
+      "positive": 43387,
+      "rows": 3152603,
+      "sampled_negative": 694192,
+      "sampled_positive": 43387
+    },
+    "11": {
+      "batches": 27185,
+      "negative": 3092283,
+      "positive": 27185,
+      "rows": 3119468,
+      "sampled_negative": 434960,
+      "sampled_positive": 27185
+    },
+    "12": {
+      "batches": 7411,
+      "negative": 383068,
+      "positive": 7411,
+      "rows": 390479,
+      "sampled_negative": 118576,
+      "sampled_positive": 7411
+    },
+    "13": {
+      "batches": 3658,
+      "negative": 375309,
+      "positive": 3658,
+      "rows": 378967,
+      "sampled_negative": 58528,
+      "sampled_positive": 3658
+    },
+    "14": {
+      "batches": 1797,
+      "negative": 340672,
+      "positive": 1797,
+      "rows": 342469,
+      "sampled_negative": 28752,
+      "sampled_positive": 1797
+    }
+  },
+  "H": {
+    "8": {
+      "batches": 17272,
+      "negative": 3083392,
+      "positive": 17272,
+      "rows": 3100664,
+      "sampled_negative": 276352,
+      "sampled_positive": 17272
+    },
+    "9": {
+      "batches": 126163,
+      "negative": 3173159,
+      "positive": 126163,
+      "rows": 3299322,
+      "sampled_negative": 2018608,
+      "sampled_positive": 126163
+    },
+    "10": {
+      "batches": 43387,
+      "negative": 3109216,
+      "positive": 43387,
+      "rows": 3152603,
+      "sampled_negative": 694192,
+      "sampled_positive": 43387
+    },
+    "11": {
+      "batches": 27185,
+      "negative": 3092283,
+      "positive": 27185,
+      "rows": 3119468,
+      "sampled_negative": 434960,
+      "sampled_positive": 27185
+    },
+    "12": {
+      "batches": 7411,
+      "negative": 383068,
+      "positive": 7411,
+      "rows": 390479,
+      "sampled_negative": 118576,
+      "sampled_positive": 7411
+    },
+    "13": {
+      "batches": 3658,
+      "negative": 375309,
+      "positive": 3658,
+      "rows": 378967,
+      "sampled_negative": 58528,
+      "sampled_positive": 3658
+    },
+    "14": {
+      "batches": 1797,
+      "negative": 340672,
+      "positive": 1797,
+      "rows": 342469,
+      "sampled_negative": 28752,
+      "sampled_positive": 1797
+    }
+  },
+  "IM": {
+    "9": {
+      "batches": 237,
+      "negative": 2767,
+      "positive": 1020,
+      "rows": 3787
+    },
+    "10": {
+      "batches": 146,
+      "negative": 1983,
+      "positive": 352,
+      "rows": 2335
+    }
+  },
+  "R1": {
+    "8": {
+      "batches": 17272,
+      "negative": 3083392,
+      "positive": 17272,
+      "rows": 3100664,
+      "sampled_negative": 276352,
+      "sampled_positive": 17272
+    },
+    "9": {
+      "batches": 126163,
+      "negative": 3173159,
+      "positive": 126163,
+      "rows": 3299322,
+      "sampled_negative": 2018608,
+      "sampled_positive": 126163
+    },
+    "10": {
+      "batches": 43387,
+      "negative": 3109216,
+      "positive": 43387,
+      "rows": 3152603,
+      "sampled_negative": 694192,
+      "sampled_positive": 43387
+    },
+    "11": {
+      "batches": 27185,
+      "negative": 3092283,
+      "positive": 27185,
+      "rows": 3119468,
+      "sampled_negative": 434960,
+      "sampled_positive": 27185
+    },
+    "12": {
+      "batches": 7411,
+      "negative": 383068,
+      "positive": 7411,
+      "rows": 390479,
+      "sampled_negative": 118576,
+      "sampled_positive": 7411
+    },
+    "13": {
+      "batches": 3658,
+      "negative": 375309,
+      "positive": 3658,
+      "rows": 378967,
+      "sampled_negative": 58528,
+      "sampled_positive": 3658
+    },
+    "14": {
+      "batches": 1797,
+      "negative": 340672,
+      "positive": 1797,
+      "rows": 342469,
+      "sampled_negative": 28752,
+      "sampled_positive": 1797
+    }
+  },
+  "R2": {
+    "8": {
+      "batches": 17272,
+      "negative": 3083392,
+      "positive": 17272,
+      "rows": 3100664,
+      "sampled_negative": 276352,
+      "sampled_positive": 17272
+    },
+    "9": {
+      "batches": 126163,
+      "negative": 3173159,
+      "positive": 126163,
+      "rows": 3299322,
+      "sampled_negative": 2018608,
+      "sampled_positive": 126163
+    },
+    "10": {
+      "batches": 43387,
+      "negative": 3109216,
+      "positive": 43387,
+      "rows": 3152603,
+      "sampled_negative": 694192,
+      "sampled_positive": 43387
+    },
+    "11": {
+      "batches": 27185,
+      "negative": 3092283,
+      "positive": 27185,
+      "rows": 3119468,
+      "sampled_negative": 434960,
+      "sampled_positive": 27185
+    },
+    "12": {
+      "batches": 7411,
+      "negative": 383068,
+      "positive": 7411,
+      "rows": 390479,
+      "sampled_negative": 118576,
+      "sampled_positive": 7411
+    },
+    "13": {
+      "batches": 3658,
+      "negative": 375309,
+      "positive": 3658,
+      "rows": 378967,
+      "sampled_negative": 58528,
+      "sampled_positive": 3658
+    },
+    "14": {
+      "batches": 1797,
+      "negative": 340672,
+      "positive": 1797,
+      "rows": 342469,
+      "sampled_negative": 28752,
+      "sampled_positive": 1797
+    }
+  },
+  "R3": {
+    "8": {
+      "batches": 17272,
+      "negative": 3083392,
+      "positive": 17272,
+      "rows": 3100664,
+      "sampled_negative": 276352,
+      "sampled_positive": 17272
+    },
+    "9": {
+      "batches": 126163,
+      "negative": 3173159,
+      "positive": 126163,
+      "rows": 3299322,
+      "sampled_negative": 2018608,
+      "sampled_positive": 126163
+    },
+    "10": {
+      "batches": 43387,
+      "negative": 3109216,
+      "positive": 43387,
+      "rows": 3152603,
+      "sampled_negative": 694192,
+      "sampled_positive": 43387
+    },
+    "11": {
+      "batches": 27185,
+      "negative": 3092283,
+      "positive": 27185,
+      "rows": 3119468,
+      "sampled_negative": 434960,
+      "sampled_positive": 27185
+    },
+    "12": {
+      "batches": 7411,
+      "negative": 383068,
+      "positive": 7411,
+      "rows": 390479,
+      "sampled_negative": 118576,
+      "sampled_positive": 7411
+    },
+    "13": {
+      "batches": 3658,
+      "negative": 375309,
+      "positive": 3658,
+      "rows": 378967,
+      "sampled_negative": 58528,
+      "sampled_positive": 3658
+    },
+    "14": {
+      "batches": 1797,
+      "negative": 340672,
+      "positive": 1797,
+      "rows": 342469,
+      "sampled_negative": 28752,
+      "sampled_positive": 1797
+    }
+  },
+  "R4": {
+    "8": {
+      "batches": 17272,
+      "negative": 3083392,
+      "positive": 17272,
+      "rows": 3100664,
+      "sampled_negative": 276352,
+      "sampled_positive": 17272
+    },
+    "9": {
+      "batches": 126163,
+      "negative": 3173159,
+      "positive": 126163,
+      "rows": 3299322,
+      "sampled_negative": 2018608,
+      "sampled_positive": 126163
+    },
+    "10": {
+      "batches": 43387,
+      "negative": 3109216,
+      "positive": 43387,
+      "rows": 3152603,
+      "sampled_negative": 694192,
+      "sampled_positive": 43387
+    },
+    "11": {
+      "batches": 27185,
+      "negative": 3092283,
+      "positive": 27185,
+      "rows": 3119468,
+      "sampled_negative": 434960,
+      "sampled_positive": 27185
+    },
+    "12": {
+      "batches": 7411,
+      "negative": 383068,
+      "positive": 7411,
+      "rows": 390479,
+      "sampled_negative": 118576,
+      "sampled_positive": 7411
+    },
+    "13": {
+      "batches": 3658,
+      "negative": 375309,
+      "positive": 3658,
+      "rows": 378967,
+      "sampled_negative": 58528,
+      "sampled_positive": 3658
+    },
+    "14": {
+      "batches": 1797,
+      "negative": 340672,
+      "positive": 1797,
+      "rows": 342469,
+      "sampled_negative": 28752,
+      "sampled_positive": 1797
+    }
+  },
+  "R5": {
+    "8": {
+      "batches": 17272,
+      "negative": 3083392,
+      "positive": 17272,
+      "rows": 3100664,
+      "sampled_negative": 276352,
+      "sampled_positive": 17272
+    },
+    "9": {
+      "batches": 126163,
+      "negative": 3173159,
+      "positive": 126163,
+      "rows": 3299322,
+      "sampled_negative": 2018608,
+      "sampled_positive": 126163
+    },
+    "10": {
+      "batches": 43387,
+      "negative": 3109216,
+      "positive": 43387,
+      "rows": 3152603,
+      "sampled_negative": 694192,
+      "sampled_positive": 43387
+    },
+    "11": {
+      "batches": 27185,
+      "negative": 3092283,
+      "positive": 27185,
+      "rows": 3119468,
+      "sampled_negative": 434960,
+      "sampled_positive": 27185
+    },
+    "12": {
+      "batches": 7411,
+      "negative": 383068,
+      "positive": 7411,
+      "rows": 390479,
+      "sampled_negative": 118576,
+      "sampled_positive": 7411
+    },
+    "13": {
+      "batches": 3658,
+      "negative": 375309,
+      "positive": 3658,
+      "rows": 378967,
+      "sampled_negative": 58528,
+      "sampled_positive": 3658
+    },
+    "14": {
+      "batches": 1797,
+      "negative": 340672,
+      "positive": 1797,
+      "rows": 342469,
+      "sampled_negative": 28752,
+      "sampled_positive": 1797
+    }
+  }
+}
