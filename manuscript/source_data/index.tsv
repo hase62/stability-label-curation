@@ -27,3 +27,4 @@ Table S11	EVAL_HLA_COVERAGE.csv
 Table S12	COVERED_HLA_IM30_AP.csv	
 Graphical TOC	Graphical_TOC_Source.csv	
 Table S13	IMPROVE_DISTANCE_THRESHOLD_S13.csv	IMPROVE IM30 Hamming-distance sensitivity: cohort counts, fixed-seed AP/AUROC, and paired component-bootstrap intervals
+PanStab full EL exploratory follow-up	../../experiments/full_el_panstab_20261228/README.md	Execution contract and a link to eligible result tables after verification

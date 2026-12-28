@@ -9,14 +9,15 @@ from pathlib import Path
 import gzip
 import json
 import shutil
+import tempfile
 
 from bridge import verify_a
 from gate import PANEL, SOURCE_URL, dtu_corpus, gate_report, groups, load_panel, potential, primary, spearman
-from handoff import MASK_NAME, MASK_MEMBERS, check_transfer, save_verified
+from handoff import MASK_NAME, MASK_MEMBERS, check_transfer, inspect_zip, save_verified
 from hla_audit import IPD_SHA, verify_hlas
 from inputs import SHARED, authenticate_prior, derive_masks, fixed_budget, install_shared, old_lock, positive_rows
 from predictor import parse_stability, score_batches
-from protocol import EXPERIMENT, GATE_PASS, HERE, JST, PLAN, digest, git, need, put, read, roots, sha, stamp, table, text, vendor
+from protocol import EXPERIMENT, GATE_PASS, HERE, JST, PLAN, checkpoint_storage, digest, execution_gate, git, need, put, read, roots, sha, stamp, table, text, vendor
 
 DTU_LICENSE="https://services.healthtech.dtu.dk/cgi-bin/sw_request?packageversion=1.0cstatic&platform=Linux&software=netMHCstabpan&version=1.0"
 DTU_DATA="https://services.healthtech.dtu.dk/services/NetMHCstabpan-1.0//data.tar.gz"
@@ -184,8 +185,62 @@ def validation_zip(run,downloads,res):
     return receipt
 
 
-def release_masks(run,downloads,frozen,res,ids):
-    need(res["status"] in GATE_PASS and ids is not None,"No passing measured gate; training and handoff are blocked")
+def release_exploratory(run, downloads, prior):
+    """Authenticate and transfer frozen artifacts without re-running the predictor or selection."""
+    frozen = authenticate_prior(prior)
+    measured = run/"private/GATE_REPORT.json"
+    metadata = read(run/"validation_zip.json")
+    report_zip = downloads/metadata["filename"]
+    need(sha(report_zip)==metadata["sha256"]==metadata["windows_sha256"],
+         "Previous measured validation ZIP differs")
+    with tempfile.TemporaryDirectory(prefix="verify-measured-",dir=run) as tmp:
+        evidence = Path(tmp)
+        inspect_zip(report_zip,evidence)
+        need(sha(measured)==metadata["gate_report_sha256"]==sha(evidence/measured.name),
+             "Preregistered measured record differs")
+    report = read(measured)
+    reasons = {"AB_9: insufficient positive SPA 37 °C coverage",
+               "Training-source independence could not be established"}
+    need(report["status"]=="FAIL" and set(report["reasons"])==reasons
+         and report["engineering_pass"] is True
+         and report["scored_full_EL_pairs"]==PLAN["population"]["positive"],
+         "Exploratory release is limited to the reviewed validation and engineering evidence")
+    for row in report["dtupublic_audit"]["cohort_exposure"]:
+        need(not any(row[x] for x in ("exact_pair","exact_peptide","single_edit")),
+             "Public training-source overlap requires review")
+    status = {"status":"EXPLORATORY_RELEASE", "scope":EXPERIMENT, "measured_gate":"FAIL",
+              "engineering_pass":True, "reasons":report["reasons"],
+              "measured_gate_sha256":sha(measured), "validation_zip_sha256":sha(report_zip),
+              "amendment_sha256":sha(HERE/"EXPLORATORY_RELEASE.md"),
+              "checkpoint_storage":checkpoint_storage(), "authorized_at_jst":stamp()}
+    candidate = read(run/"preflight/CANDIDATE_LOCK_NO_LAUNCH.json")
+    need(candidate["engineering_pass"] is True and candidate["A_bridge_verified"] is True,
+         "Previous candidate was not fully verified")
+    reverse = PLAN["gate"]["reverse_support"]
+    for record in (*report["primary_groups"].values(),*report["secondary_groups"].values()):
+        if (record["n"]>=PLAN["gate"]["min_unique_per_group"] and
+                record["strata"]>=PLAN["gate"]["min_strata_per_group"]):
+            need(record["macro_rho"]>reverse,"Eligible validation shows reverse direction")
+    put(run/"preflight/EXPLORATORY_RELEASE_REVIEW.json",{
+        "measured_record":metadata,"authorization":status,
+        "primary_groups":report["primary_groups"],"secondary_groups":report["secondary_groups"],
+        "stratified_private_source_sha256":sha(run/"private/STABILITY_VALIDATION_STRATA.csv"),
+        "cohort_exposure":report["dtupublic_audit"]["cohort_exposure"],
+        "training_augmentation_identities":report["dtupublic_audit"]["training_augmentation_identities"],
+        "study_source_coverage":report["dtupublic_audit"]["study_source_coverage"]})
+    ids_path = run/"private/mask_source_ids.json"
+    return release_masks(run,downloads,frozen,status,read(ids_path),candidate=candidate["evidence"])
+
+
+def release_masks(run,downloads,frozen,res,ids,*,candidate=None):
+    if ids is None:
+        raise ValueError("No fixed mask available for release")
+    exploratory = res["status"]=="EXPLORATORY_RELEASE"
+    need(exploratory == (candidate is not None),"Frozen candidate required for exploration")
+    if exploratory:
+        execution_gate(res)
+    else:
+        need(res["status"] in GATE_PASS,"No passing measured gate; training and handoff are blocked")
     need(not git("status","--porcelain","--untracked-files=no"),"Stage only from clean implementation")
     head=git("rev-parse","HEAD")
     need(git("merge-base","--is-ancestor",head,"origin/main")=="" ,"Implementation does not belong to published main")
@@ -195,6 +250,8 @@ def release_masks(run,downloads,frozen,res,ids):
               for f in [run/"prepared"/n]}
     lock={**frozen,"legacy_lock_sha256":PLAN["old_lock_sha256"],"prepared":prepared,
           "mask_ids":{a:digest(keys) for a,keys in ids.items()}}
+    if exploratory:
+        need(all(lock[k]==v for k,v in candidate.items()),"Frozen candidate differs from verified inputs")
     put(out/"inputs.lock.json",lock)
     for n in ("masks.json","mask_id_hashes.json","sampler.json","population_flow.json"):
         shutil.copyfile(run/"prepared"/n,out/n)
@@ -204,16 +261,19 @@ def release_masks(run,downloads,frozen,res,ids):
           "active_strata":PLAN["population"]["active_strata"],"per_length":PLAN["population"]["length_quota"],
           "mask_ids":lock["mask_ids"],"created_at_jst":stamp()})
     shutil.copyfile(HERE/"plan.json",out/"plan.json")
-    put(out/"GATE_STATUS.json",{"status":res["status"],"implementation_commit":head,
+    status = res if exploratory else {"status":res["status"],
         "scope":"Positive independent SPA at 37 °C plus engineering coverage and documented extrapolation",
-        "extrapolation":res["extrapolation"]})
+        "extrapolation":res["extrapolation"]}
+    put(out/"GATE_STATUS.json",{**status,"implementation_commit":head})
     files={str(p.relative_to(HERE)):sha(p) for p in HERE.rglob("*") if p.is_file()
            and (p.suffix in {".json",".py",".md"}) and "results" not in p.relative_to(HERE).parts}
     put(out/"IMPLEMENTATION.json",{"experiment":EXPERIMENT,"status":"FROZEN",
         "implementation_commit":head,"plan_sha256":sha(out/"plan.json"),"gate_sha256":sha(out/"GATE_STATUS.json"),
         "inputs_lock_sha256":sha(out/"inputs.lock.json"),"files":files})
     text(out/"README_TRANSFER.md","Private author handoff. Use import-masks and the pinned implementation. "
-         "The author supplies authenticated legacy inputs locally. Training is allowed only after receipt verification.\n")
+         "The author supplies authenticated legacy inputs locally. Training is allowed only after receipt verification.\n\n"
+         "Use the legacy prepared path and the roles in plan.json. The fixed code documents the execution authorization, "
+         "rolling retention, and commands. The measured FAIL is preserved under an exploratory release.\n")
     verify_a(run,lock)
     need({p.name for p in out.iterdir() if p.name!="SHA256SUMS.txt"}==MASK_MEMBERS,"Mask bundle allowlist mismatch")
     receipt=save_verified(out,downloads/MASK_NAME,[out/k for k in MASK_MEMBERS],

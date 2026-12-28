@@ -22,7 +22,9 @@ from stability_label_curation.third_party_evaluation import WeightedRanking
 
 STAGES = ("EL20","IM30")
 STRATA = {(c,s) for c in COHORTS for s in STAGES}
-METRICS = ("AP","AUROC")
+RANK_METRICS = ("AP","AUROC")
+METRICS = (*RANK_METRICS,"PPV10","PPV20")
+CONTRASTS = (*PLAN["contrasts"],*(f"H_minus_{arm}" for arm in ARMS[2:]))
 RESULT_PATH = HERE.relative_to(REPO)/"results"
 
 
@@ -39,13 +41,31 @@ def ppv(labels,scores,k):
     return float((labels[above].sum()+(k-above.sum())*labels[tied].mean())/k)
 
 
+def weighted_precision(ranked, weights):
+    ordered = weights[ranked.order]
+    group_n = np.add.reduceat(ordered,ranked.starts)
+    group_p = np.add.reduceat(ordered*ranked.labels,ranked.starts)
+    seen = np.cumsum(group_n)
+    tp = np.cumsum(group_p)
+    result = {}
+    for k in (10,20):
+        value = None
+        if seen[-1]>=k:
+            group = int(np.searchsorted(seen,k))
+            before = int(seen[group-1]) if group else 0
+            hits = int(tp[group-1]) if group else 0
+            value = float((hits+(k-before)*group_p[group]/group_n[group])/k)
+        result[f"PPV{k}"] = value
+    return result
+
+
 def public_gzip(path, records):
     path.parent.mkdir(parents=True,exist_ok=True)
     temp = path.with_name("."+path.name+".part")
     with temp.open("wb") as raw, gzip.GzipFile(fileobj=raw,filename="",mode="wb",mtime=0,compresslevel=6) as gz:
         with io.TextIOWrapper(gz,encoding="utf-8",newline="") as stream:
             writer = csv.DictWriter(stream,fieldnames=("experiment","arm","seed","cohort","stage","draw",
-                                                       "AP","AUROC","invalid_reason"),lineterminator="\n")
+                                                       *METRICS,"invalid_reason"),lineterminator="\n")
             writer.writeheader()
             writer.writerows(records)
     temp.replace(path)
@@ -93,7 +113,8 @@ def evaluate(run,key,role,marker,lock):
                 if result["AP"] is None:
                     reason = "no_positive" if not np.count_nonzero(w*labels) else "no_negative"
                     invalid.record(reason)
-                draws.append({**tag,"draw":i,"AP":result["AP"],"AUROC":result["AUROC"],"invalid_reason":reason})
+                draws.append({**tag,"draw":i,"AP":result["AP"],"AUROC":result["AUROC"],
+                              **weighted_precision(ranked,w),"invalid_reason":reason})
             invalid_counts[name] = invalid.values
     table(output/"metrics.csv",point)
     public_gzip(output/"draw_metrics.csv.gz",draws)
@@ -158,19 +179,24 @@ def validate_packet(path,role,key,marker,lock, historical=False):
         tag = validate_record(record)
         need(tag not in m and (int(record["n"]),int(record["positive"]))==COHORTS[tag[0]][:2],
              "Duplicate/malformed point estimate")
-        point = {k:float(record[k]) for k in (*METRICS,"PPV10","PPV20")}
+        point = {k:float(record[k]) for k in METRICS}
         need(all(0<=v<=1 for v in point.values()),"Point estimate out of bounds")
         m[tag] = point
     with gzip.open(path/"draw_metrics.csv.gz","rt",newline="") as f:
-        for record in csv.DictReader(f):
+        reader=csv.DictReader(f)
+        draw_metrics=RANK_METRICS if historical else METRICS
+        need(set(draw_metrics)<=set(reader.fieldnames or []),"Draw metrics are missing")
+        for record in reader:
             tag=validate_record(record)
             index=int(record["draw"])
             need(0<=index<PLAN["draws"] and index not in d[tag],"Invalid/duplicate draw index")
             reason=record["invalid_reason"]
-            need(not reason or (reason in {"no_positive","no_negative"} and not any(record[k] for k in METRICS)),
+            need(not reason or (reason in {"no_positive","no_negative"} and not any(record[k] for k in RANK_METRICS)),
                  "Invalid empty draw encoding")
-            estimate=tuple(float(record[k]) for k in METRICS) if not reason else (np.nan,np.nan)
-            need(reason or all(0<=v<=1 for v in estimate),"Draw metric out of bounds")
+            need(reason or all(record[k] for k in RANK_METRICS),"Unexplained missing rank metric")
+            need(all(not record[k] or (math.isfinite(float(record[k])) and 0<=float(record[k])<=1)
+                     for k in draw_metrics),"Draw metric out of bounds")
+            estimate=tuple(float(record[k]) if record.get(k) else np.nan for k in METRICS)
             d[tag][index] = estimate
             if reason:
                 u[tag][index]=reason
@@ -209,7 +235,7 @@ def collect_tree(tree, marker, lock):
         except (ValueError,OSError,KeyError) as exc:
             bad[role] = str(exc)
             continue
-        actual = {p.name for p in directory.iterdir() if p.is_dir()}
+        actual = {p.name for p in directory.iterdir() if p.is_dir() and p.name!="historical_precision"}
         for key in sorted(set(roster["keys"])|actual):
             path = directory/key
             try:
@@ -243,64 +269,64 @@ def verify_matching(packets):
     need(not matched or all(v==matched[0] for v in matched),"Matched hard/random updates differ")
 
 
-def integrated(run,packets,bad,remote_sha):
+def all_contrasts(a,h,random_arms):
+    return (*contrast(a,h,random_arms),*(h-r for r in random_arms))
+
+
+def integrated(run,packets,bad,remote_sha,precision_evidence=()):
     need(set(packets)==KEYS and not bad,"Integrated results require precisely the 21 authenticated keys")
     verify_matching(packets)
     folder = run/"integrated"
     folder.mkdir(exist_ok=True)
-    absolute, seeded, pooled = [],[],[]
+    absolute, seeded, pooled, means = [],[],[],[]
     for cohort,stage in sorted(STRATA):
+        tag = cohort,stage
+        labels = {"cohort":cohort,"stage":stage}
         for seed_i,seed in enumerate(SEEDS,1):
             for arm in ARMS:
-                metrics = packets[f"{arm}_{seed}"][0][cohort,stage]
-                absolute.append({"cohort":cohort,"stage":stage,"arm":arm,"seed":seed,"figure_seed":seed_i,**metrics})
+                metrics = packets[f"{arm}_{seed}"][0][tag]
+                absolute.append({**labels,"arm":arm,"seed":seed,"figure_seed":seed_i,**metrics})
+        for arm in ARMS:
+            means.append({**labels,"arm":arm,**{m:float(np.mean([packets[f"{arm}_{seed}"][0][tag][m]
+                                                             for seed in SEEDS])) for m in METRICS}})
         for j,metric in enumerate(METRICS):
             draws_by_seed, points_by_seed = [],[]
             for seed_i,seed in enumerate(SEEDS,1):
                 def point(a):
-                    return packets[f"{a}_{seed}"][0][cohort,stage][metric]
+                    return packets[f"{a}_{seed}"][0][tag][metric]
                 def draws(a):
-                    return packets[f"{a}_{seed}"][1][cohort,stage][:,j]
-                p = contrast(point("A"),point("H"),[point(a) for a in ARMS[2:]])
-                d = contrast(draws("A"),draws("H"),[draws(a) for a in ARMS[2:]])
+                    return packets[f"{a}_{seed}"][1][tag][:,j]
+                p = all_contrasts(point("A"),point("H"),[point(a) for a in ARMS[2:]])
+                d = all_contrasts(draws("A"),draws("H"),[draws(a) for a in ARMS[2:]])
                 points_by_seed.append(p)
                 draws_by_seed.append(d)
-                seeded.extend({"cohort":cohort,"stage":stage,"metric":metric,"seed":seed,"figure_seed":seed_i,
-                               "contrast":name,"estimate":v} for name,v in zip(PLAN["contrasts"],p,strict=True))
+                seeded.extend({**labels,"metric":metric,"seed":seed,"figure_seed":seed_i,
+                               "contrast":name,"estimate":v} for name,v in zip(CONTRASTS,p,strict=True))
             avg=np.mean(points_by_seed,axis=0)
             draw_mean=np.mean(draws_by_seed,axis=0)
-            valid=np.isfinite(draw_mean).all(axis=0)
-            need(valid.any(), "No valid paired draws")
-            lo,hi=np.quantile(draw_mean[:,valid],[0.025,0.975],axis=1,method="linear")
-            pooled.extend({"cohort":cohort,"stage":stage,"metric":metric,"contrast":name,
-                           "estimate":float(v),"lower_95":float(a),"upper_95":float(b),
-                           "valid_draws":int(valid.sum()),"invalid_draws":int((~valid).sum())}
-                          for name,v,a,b in zip(PLAN["contrasts"],avg,lo,hi,strict=True))
-    need(len(absolute)==84 and len(seeded)==72 and len(pooled)==24,"Unexpected pooled dimensions")
+            for name,v,draw in zip(CONTRASTS,avg,draw_mean,strict=True):
+                valid=np.isfinite(draw)
+                lo,hi=np.quantile(draw[valid],[0.025,0.975],method="linear") if valid.any() else (None,None)
+                reason = ""
+                if not valid.any():
+                    need(metric not in RANK_METRICS,"No valid paired rank-metric draws")
+                    reason = ("historical_A_precision_draws_unavailable" if "A" in name
+                              and len(precision_evidence)!=3 else "no_valid_precision_draws")
+                pooled.append({**labels,"metric":metric,"contrast":name,"estimate":float(v),
+                               "lower_95":lo,"upper_95":hi,"valid_draws":int(valid.sum()),
+                               "invalid_draws":int((~valid).sum()),"interval_unavailable":reason})
+    need(len(absolute)==84 and len(seeded)==384 and len(pooled)==128,"Unexpected pooled dimensions")
     table(folder/"ABSOLUTE_METRICS.csv",absolute)
+    table(folder/"ABSOLUTE_METRICS_SEED_MEAN.csv",means)
     table(folder/"PAIRED_BY_SEED.csv",seeded)
     table(folder/"PAIRED_BOOTSTRAP.csv",pooled)
     table(folder/"FIGURE_ABSOLUTE_AP_SOURCE.csv",[{k:r[k] for k in
           ("cohort","stage","arm","seed","figure_seed","AP")} for r in absolute])
-    table(folder/"FIGURE_PAIRED_AP_SOURCE.csv",[r for r in pooled if r["metric"]=="AP"])
+    for metric in METRICS:
+        table(folder/f"FIGURE_PAIRED_{metric}_SOURCE.csv",[r for r in pooled if r["metric"]==metric])
     put(folder/"VERIFIED_REMOTE_INPUTS.json",{"main_commit":remote_sha,"keys":sorted(packets),"conditions":84,
-         "rejected":bad, "receipt_digests":{k:digest(packets[k][3]) for k in sorted(packets)}})
-    top=[]
-    for cohort,stage in sorted(STRATA):
-        for metric in ("PPV10","PPV20"):
-            estimates=[]
-            for seed_index,seed in enumerate(SEEDS,1):
-                def v(arm):
-                    return packets[f"{arm}_{seed}"][0][cohort,stage][metric]
-                paired=contrast(v("A"),v("H"),[v(a) for a in ARMS[2:]])
-                estimates.append(paired)
-                for name,estimate in zip(PLAN["contrasts"],paired,strict=True):
-                    top.append({"cohort":cohort,"stage":stage,"metric":metric,"contrast":name,
-                                "seed":seed,"figure_seed":seed_index,"estimate":float(estimate)})
-            for name,estimate in zip(PLAN["contrasts"],np.mean(estimates,axis=0),strict=True):
-                top.append({"cohort":cohort,"stage":stage,"metric":metric,"contrast":name,
-                            "seed":"mean","figure_seed":"","estimate":float(estimate)})
-    table(folder/"TOPK_DESCRIPTIVE.csv",top)
+         "rejected":bad,"historical_A_precision_draws":dict(precision_evidence),
+         "receipt_digests":{k:digest(packets[k][3]) for k in sorted(packets)}})
     for name in ("population_by_stratum.csv","population_flow.json","sampler.json"):
         shutil.copyfile(run/"prepared"/name,folder/name)
     return folder

@@ -33,3 +33,6 @@ For subsequent work, add new public numerical sources to the corresponding exper
 
 The [full EL benchmark](experiments/full_el_im_20261220/README.md) fixes a separate
 21-fit experiment using the eligible BigMHC v4 EL and IM training populations.
+
+The [PanStab full-length exploratory follow-up](experiments/full_el_panstab_20261228/README.md)
+links its fixed experiment, execution amendment, and result tables when released.

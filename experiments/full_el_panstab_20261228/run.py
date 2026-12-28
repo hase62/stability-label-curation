@@ -17,7 +17,7 @@ from protocol import roots, sha, stamp, text, validate_plan
 
 SCRIPT = Path(__file__).resolve()
 PAUSE = 90
-COMMANDS = ("audit","validate-stability","release-masks","import-masks","verify","start","resume","status",
+COMMANDS = ("audit","validate-stability","release-masks","release-exploratory","import-masks","verify","start","resume","status",
             "collect","finalize","lane","fit","infer","postprocess","smoke")
 TO_RETRY = ("Resource temporarily unavailable","temporarily unavailable","Input/output error","Connection timed out")
 
@@ -47,7 +47,7 @@ def verify(args):
     available = shutil.disk_usage(args.run).free
     one_previous=roots().project_runs_dir/"full-el-im-20261220-v1/checkpoints/R1_42"
     if one_previous.is_dir():
-        estimated_per_fit=sum(p.stat().st_size for p in one_previous.glob("*.pt"))
+        estimated_per_fit=4*max((p.stat().st_size for p in one_previous.glob("*.pt")),default=2**30)
     else:
         estimated_per_fit=30*2**30
     fits_remaining=sum(not (args.run/"workers"/key/"fit_complete.json").is_file() for key in assigned(args.role))
@@ -74,7 +74,9 @@ def start(args):
     from report import gpu_info
     for gpu in gpu_info():
         path=args.run/"preflight"/f"smoke-{gpu[0]}.json"
-        need(path.is_file() and read(path)["uuid"]==gpu[1] and read(path)["strict_reload"],
+        need(path.is_file() and read(path)["uuid"]==gpu[1] and read(path)["strict_reload"]
+             and read(path).get("rolling_resume_and_endpoint_inference") is True
+             and read(path).get("masked_loader_real_rows") is True,
              "Run the pinned GPU smoke test on each assigned physical GPU before start")
     for phase,extra in [("postprocess",()), *(("lane",("--gpu",i)) for i in range(len(PLAN["roles"][args.role])))]:
         name = f"lane-{extra[1]}" if extra else phase
@@ -169,9 +171,14 @@ def machine_handoff(args,ready,marker):
         for name in ("metrics.csv","draw_metrics.csv.gz","receipt.json"):
             shutil.copyfile(payload/key/name,target/key/name)
     shutil.copyfile(payload/"manifest.json",target/"manifest.json")
+    supplements = payload/"historical_precision"
+    if supplements.is_dir():
+        shutil.copytree(supplements,target/"historical_precision",dirs_exist_ok=True)
     for src in (HERE/"plan.json",args.run/"launch.json",args.run/"inputs.lock.json",args.run/"GATE_STATUS.json"):
         shutil.copyfile(src,folder/src.name)
-    text(folder/"REPORT_JA.md",f"# {args.role} 私的成果\n\n担当{len(ready)}系列の評価を収録。\n")
+    text(folder/"REPORT_JA.md",f"# {args.role} 著者用成果\n\n担当{len(ready)}系列の評価を収録。\n"
+         "NetMHCstabpanの実測判定はFAIL。探索的に許可されたBigMHCの評価です。\n"
+         "行別予測、重み、マスクは含めていません。\n")
     paths=[f for f in folder.rglob("*") if f.is_file() and f.name!="SHA256SUMS.txt"]
     output=args.downloads/f"PanStab_FullEL_{args.role}.{datetime.now(JST).strftime('%Y%m%d%H%M')}.zip"
     put(status,save_verified(folder,output,paths))
@@ -191,6 +198,7 @@ def public_allowed(run,scope):
 
 def cycle(args, integrate=True):
     from bridge import verify_a
+    from baseline_precision import collect_local, merge
     from results import (RESULT_PATH, collect_tree, evaluate, integrated, publish, published_tree, tagged_result, validate_packet)
     from report import historical, manuscript
     from handoff import PACKETS_NAME, inspect_zip, save_verified
@@ -200,6 +208,7 @@ def cycle(args, integrate=True):
     role=args.role
     slug=ROLES[role]
     local=args.run/"packets"/slug
+    local.mkdir(parents=True,exist_ok=True)
     ready, errors=[], {}
     for key in assigned(role):
         if not (args.run/"workers"/key/"predictions_complete.json").is_file():
@@ -216,12 +225,24 @@ def cycle(args, integrate=True):
             errors[key]=str(exc)
     net_error=None
     directory=RESULT_PATH/slug
+    packets=verify_a(args.run,lock)
+    # A precision supplements are derived once on the machine that already owns the historical vectors.
+    for key,owner in PLAN["legacy_a"].items():
+        if owner==slug:
+            try:
+                collect_local(args.run,key,packets[key],local/"historical_precision"/key)
+            except (KeyError,ValueError,OSError) as exc:
+                errors[f"{key}_precision"]=str(exc)
+    supplement_files = {directory/f.relative_to(local):f for f in
+                        (local/"historical_precision").rglob("*") if f.is_file() and
+                        f.name in {"receipt.json","draw_metrics.csv.gz"}}
     if ready:
         manifest=local/"manifest.json"
         put(manifest,{"experiment":EXPERIMENT,"role":role,"implementation":m["implementation_commit"],
                       "keys":{k:sha(local/k/"receipt.json") for k in ready}})
         if public_allowed(args.run,"bigmhc_packets"):
             records={directory/k/f:local/k/f for k in ready for f in ("metrics.csv","draw_metrics.csv.gz","receipt.json")}
+            records.update(supplement_files)
             records[directory/manifest.name]=manifest
             try:
                 commit=publish(args.run,slug,records)
@@ -231,11 +252,19 @@ def cycle(args, integrate=True):
                 net_error=f"GitHub publication: {type(exc).__name__}"
     if set(ready)==set(assigned(role)):
         machine_handoff(args,ready,m)
-    packets=verify_a(args.run,lock)
     bad={}
+    precision_roots = []
+    precision_evidence = {}
+    local_tree = args.run/"packet_views"
+    local_view = local_tree/directory
+    local_view.parent.mkdir(parents=True,exist_ok=True)
+    if not local_view.is_symlink():
+        local_view.symlink_to(local,target_is_directory=True)
+    precision_roots.append(local_tree)
     try:
         _,remote_sha,tree=published_tree(args.run)
         remote,bad=collect_tree(tree,m,lock)
+        precision_roots.append(tree)
         packets.update(remote)
     except (OSError,ValueError,subprocess.SubprocessError) as exc:
         remote_sha=None
@@ -252,6 +281,7 @@ def cycle(args, integrate=True):
                 path=Path(tmp)
                 inspect_zip(incoming,path)
                 private,issues=collect_tree(path,m,lock)
+                precision_evidence.update(merge(packets,[path]))
                 need(set(private)==set(assigned("Z690-1")) and not issues,"Private role packet set is incomplete")
                 for key,record in private.items():
                     if key in packets and packets[key][3]!=record[3]:
@@ -259,43 +289,52 @@ def cycle(args, integrate=True):
                     packets[key]=record
         except (OSError,ValueError,KeyError) as exc:
             bad["private_handoff"]=str(exc)
-    receipt={"verified":sorted(packets),"missing":sorted(KEYS-set(packets)),
+    try:
+        more = merge(packets,precision_roots)
+        need(all(precision_evidence.get(k,h)==h for k,h in more.items()),"Conflicting public/private A precision draws")
+        precision_evidence.update(more)
+    except (ValueError,OSError,KeyError) as exc:
+        bad["historical_precision"] = str(exc)
+    receipt={"historical_A_precision_draws":sorted(precision_evidence),"verified":sorted(packets),"missing":sorted(KEYS-set(packets)),
          "rejected":bad,"local_evaluation_issues":errors,"main":remote_sha,"at":stamp(),"error":net_error}
     put(args.run/"collection.json",receipt)
     if not integrate or role!="Z790" or set(packets)!=KEYS or bad:
         return
     folder=args.run/"integrated"
     state=args.run/"integrated_zip.json"
-    if not state.is_file():
-        folder=integrated(args.run,packets,bad,remote_sha)
+    if not state.is_file() or read(state).get("historical_A_precision_draws")!=precision_evidence:
+        folder=integrated(args.run,packets,bad,remote_sha,precision_evidence)
         historical(folder)
         manuscript(folder,lock,m)
         subprocess.run([args.plot_python,str(HERE/"report.py"),str(folder)],check=True,
                        env={**worker_env(),"MPLCONFIGDIR":str(args.run/"private/matplotlib")})
         for src in (HERE/"plan.json",args.run/"launch.json",args.run/"preflight/A_REUSE_MANIFEST.json"):
             shutil.copyfile(src,folder/src.name)
-        for name in ("SOURCE_AND_LICENSE_MANIFEST.json","MASK_COVERAGE_BY_STRATUM.csv"):
+        shutil.copyfile(args.run/"GATE_STATUS.json",folder/"GATE_STATUS.json")
+        shutil.copyfile(HERE/"EXPLORATORY_RELEASE.md",folder/"EXPLORATORY_RELEASE.md")
+        shutil.copyfile(args.run/"preflight/EXPLORATORY_RELEASE_REVIEW.json",folder/"EXPLORATORY_RELEASE_REVIEW.json")
+        for name in ("SOURCE_AND_LICENSE_MANIFEST.json","MASK_COVERAGE_BY_STRATUM.csv","GATE_REPORT.json",
+                     "STABILITY_VALIDATION_STRATA.csv","STABILITY_VALIDATION_COVERAGE.csv"):
             shutil.copyfile(args.run/"private"/name,folder/name)
         text(folder/"REPRODUCTION.md","See the pinned implementation and private handoff contract. "
              "No weights, raw predictions or direct stability benchmark are included.\n")
         target=args.downloads/f"PanStab_FullEL_Integrated.{datetime.now(JST).strftime('%Y%m%d%H%M')}.zip"
         pack=save_verified(folder,target,[p for p in folder.iterdir() if p.is_file() and p.name!="SHA256SUMS.txt"])
-        put(state,{**pack,"published":None})
+        put(state,{**pack,"published":None,"historical_A_precision_draws":precision_evidence})
     if ((args.run/"integrated_publication_confirmed.json").exists()):
         return
-    if public_allowed(args.run,"bigmhc_integrated") and public_allowed(args.run,"bigmhc_packets"):
-        # Publish only after all 18 new packets are publicly retrievable and verified.
-        _,_,tree=published_tree(args.run)
-        public,issues=collect_tree(tree,m,lock)
-        if set(public)|set(PLAN["legacy_a"]) == KEYS and not issues:
-            release=("ABSOLUTE_METRICS.csv","PAIRED_BY_SEED.csv","PAIRED_BOOTSTRAP.csv","TOPK_DESCRIPTIVE.csv",
-                     "FIGURE_ABSOLUTE_METRICS_SOURCE.csv","FIGURE_PAIRED_AP_SOURCE.csv","HISTORICAL_COMPARISON.csv",
-                     "REPRODUCTION.md","A_REUSE_MANIFEST.json","VERIFIED_REMOTE_INPUTS.json")
-            f={RESULT_PATH/"integrated"/name:folder/name for name in release if (folder/name).is_file()}
-            commit=publish(args.run,"integrated",f)
-            tag=tagged_result(args.run,commit)
-            put(args.run/"integrated_publication_confirmed.json",{"commit":commit,"tag":tag,"at":stamp()})
-            put(state,{**read(state),"published":commit})
+    if public_allowed(args.run,"bigmhc_integrated") and len(precision_evidence)==len(PLAN["legacy_a"]):
+        release=("ABSOLUTE_METRICS.csv","ABSOLUTE_METRICS_SEED_MEAN.csv","PAIRED_BY_SEED.csv",
+                 "PAIRED_BOOTSTRAP.csv","FIGURE_ABSOLUTE_METRICS_SOURCE.csv",
+                 "FIGURE_PAIRED_AP_SOURCE.csv","FIGURE_PAIRED_AUROC_SOURCE.csv",
+                 "FIGURE_PAIRED_PPV10_SOURCE.csv","FIGURE_PAIRED_PPV20_SOURCE.csv",
+                 "HISTORICAL_COMPARISON.csv","REPRODUCTION.md","A_REUSE_MANIFEST.json",
+                 "VERIFIED_REMOTE_INPUTS.json")
+        f={RESULT_PATH/"integrated"/name:folder/name for name in release if (folder/name).is_file()}
+        commit=publish(args.run,"integrated",f)
+        tag=tagged_result(args.run,commit)
+        put(args.run/"integrated_publication_confirmed.json",{"commit":commit,"tag":tag,"at":stamp()})
+        put(state,{**read(state),"published":commit})
 
 
 def postprocess(args, repeat):
@@ -352,6 +391,18 @@ def main():
                 print(validation_zip(args.run,args.downloads,report),flush=True)
             if args.command=="release-masks":
                 print(release_masks(args.run,args.downloads,frozen,report,ids),flush=True)
+        return
+    if args.command=="release-exploratory":
+        need(args.role=="Z790", "Only Z790 releases the reviewed masks")
+        actual=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-Command",
+                                         "[Environment]::MachineName"],text=True).strip()
+        need(actual.casefold()=="z790","Wrong physical host for mask release")
+        from validation import release_exploratory
+        from handoff import MASK_NAME, install_transfer
+        with exclusive(args.run/"locks"/"prepare.lock"):
+            receipt=release_exploratory(args.run,args.downloads,args.legacy_prepared)
+            install_transfer(args.run,args.downloads/MASK_NAME,args.legacy_prepared)
+            print(receipt,flush=True)
         return
     if args.command=="import-masks":
         from handoff import MASK_NAME, install_transfer

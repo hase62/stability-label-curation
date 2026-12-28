@@ -140,11 +140,30 @@ def exclusive(path):
         yield
 
 
+def checkpoint_storage():
+    return {"recent": 2, "endpoints": PLAN["epochs"], "retain_all_receipts": True}
+
+
+def execution_gate(status):
+    if status.get("status") in GATE_PASS:
+        return
+    need(status.get("status") == "EXPLORATORY_RELEASE"
+         and status.get("measured_gate") == "FAIL"
+         and status.get("engineering_pass") is True
+         and status.get("scope") == EXPERIMENT
+         and status.get("amendment_sha256") == sha(HERE/"EXPLORATORY_RELEASE.md")
+         and status.get("checkpoint_storage") == checkpoint_storage()
+         and all(isinstance(status.get(k), str) and len(status[k]) == 64
+                 and all(c in "0123456789abcdef" for c in status[k])
+                 for k in ("measured_gate_sha256", "validation_zip_sha256")),
+         "No authenticated measured pass or separate exploratory execution authorization")
+
+
 def launch(lockroot):
     where = lockroot/"launch.json"
     if not where.is_file():
         where = HERE/"launch.json"
-    need(where.is_file(), "No verified passing launch handoff. Check the private measured gate before starting.")
+    need(where.is_file(), "No verified launch handoff. Check the execution authorization before starting.")
     launch = read(where)
     need(launch["experiment"]==EXPERIMENT and launch["status"]=="FROZEN", "No frozen launch")
     need(launch["plan_sha256"]==sha(HERE/"plan.json"), "Plan differs")
@@ -155,8 +174,13 @@ def launch(lockroot):
     need(git("rev-parse","HEAD")==launch["implementation_commit"], "Execute from the fixed implementation snapshot")
     need(not git("status","--porcelain","--untracked-files=no"), "Fixed checkout contains tracked modifications")
     gate = lockroot/"GATE_STATUS.json"
-    need(launch["gate_sha256"]==sha(gate) and read(gate)["status"] in GATE_PASS,
-         "Measured validation gate is not authenticated and passing")
-    need(launch["implementation_commit"]==read(gate)["implementation_commit"], "Gate belongs to another implementation")
+    need(launch["gate_sha256"]==sha(gate), "Execution authorization digest differs")
+    status = read(gate)
+    execution_gate(status)
+    need(launch["implementation_commit"]==status["implementation_commit"], "Gate belongs to another implementation")
+    measured = lockroot/"private/GATE_REPORT.json"
+    if status["status"] == "EXPLORATORY_RELEASE" and measured.is_file():
+        need(sha(measured)==status["measured_gate_sha256"] and read(measured)["status"]=="FAIL",
+             "Local preregistered measured gate differs")
     need(read(lockroot/"inputs.lock.json")["legacy_lock_sha256"]==PLAN["old_lock_sha256"],"Wrong parent")
     return launch

@@ -12,6 +12,7 @@ import time
 import numpy as np
 import pandas as pd
 import torch
+from retention import retire, sync_folder
 from protocol import COHORTS, PLAN, SEEDS, digest, launch, need, put, read, roots, sha, stamp, vendor
 from stability_label_curation import bigmhc_baseline_runner as native
 from stability_label_curation import bigmhc_fully_trained_auxiliary as encoding
@@ -128,10 +129,12 @@ def save_state(path, model, optimizer, dataset, key, stage, epoch, boundary, aud
         os.fsync(f.fileno())
     checksum = sha(temp)
     temp.replace(path)
+    need(sha(path)==checksum, "Checkpoint read-back SHA-256 differs")
     state = model_hash(model)
     receipt = {"file_sha256":checksum,"state_sha256":state,"boundary":boundary,
                "key":key,"stage":stage,"epoch":epoch,"audit":audit,"at":stamp()}
     put(path.with_suffix(".json"),receipt)
+    sync_folder(path.parent)
     return receipt
 
 
@@ -290,6 +293,7 @@ def fit(run, key, gpu):
                 audit["elapsed_seconds"] = time.monotonic()-t
                 path = checkpoint(run,key,stage,epoch)
                 record[stage] = save_state(path,model,optimizer,ds,key,stage,epoch,boundary,audit,"cuda")
+                retire(run,path,record[stage],PLAN["epochs"])
                 print(stamp(),"EPOCH_COMPLETE",key,stage,epoch,audit["elapsed_seconds"],flush=True)
             del optimizer,ds,model
     put(run/"workers"/key/"fit_complete.json",{"key":key,"boundary":boundary,"stages":record,"at":stamp()})
@@ -346,6 +350,7 @@ def smoke(run):
         sample.extend([positive[0],negative[0]])
     with native.pinned_modules(files) as (BigMHC,Dataset):
         model = BigMHC().cuda()
+        smoke_transfers(run,model,Dataset,enc,alleles,peptides,array,lens)
         frame = make_frame(array[sample],peptides)
         ds = encode_native(Dataset,frame,{i:enc[a] for i,a in enumerate(alleles)},peptides,audited=True)
         historical = encoding.native_dataset(Dataset,enc,[
@@ -370,9 +375,73 @@ def smoke(run):
         child = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(path)],
                                capture_output=True,text=True,check=True)
         need(child.stdout.strip()==receipt["state_sha256"],"Separate-process smoke checkpoint hash differs")
+        smoke_retention(run,model,optimizer,ds,BigMHC,b,frame,Dataset,enc,alleles,peptides)
         put(run/"preflight/smoke.json",{"separate_process_strict_reload":True,"lengths":sorted(map(int,set(lens))),"cuda":True,
             "gradient_updates":summary["optimization_steps"],"nine_mer_native_scores_equal":True,
+            "masked_loader_real_rows":True,"rolling_resume_and_endpoint_inference":True,
             "strict_reload":True,"optimizer_rng_and_sampler_restored":True})
+
+
+def smoke_transfers(run, model, Dataset, enc, alleles, peptides, array, lens):
+    masks = read(run/"prepared/masks.json")
+    im = arrays(run,"IM_train")
+    enc_by_index = {i:enc[a] for i,a in enumerate(alleles)}
+    by_length = {length:np.flatnonzero(lens==length) for length in range(8,15)}
+    for arm, positions in masks.items():
+        keep = np.ones(len(array),dtype=bool)
+        keep[positions] = False
+        picks = []
+        for indices in by_length.values():
+            usable = indices[keep[indices]]
+            labels = array["y"][usable]
+            picks.extend((usable[np.flatnonzero(labels==1)[0]],usable[np.flatnonzero(labels==0)[0]]))
+        frame = make_frame(array[picks],peptides)
+        ds = encode_native(Dataset,frame,enc_by_index,peptides,audited=True)
+        need(len(native.predict(torch,model,ds,16,"cuda"))==len(picks),
+             f"Actual masked input loader failed for {arm}")
+    ds = encode_native(Dataset,make_frame(im[:16],peptides),enc_by_index,peptides,audited=True)
+    need(len(native.predict(torch,model,ds,16,"cuda"))==16,"Common IM input loader failed")
+
+
+def smoke_retention(run, model, optimizer, ds, BigMHC, boundary, frame, Dataset, enc, alleles, peptides):
+    import tempfile
+    # Small synthetic epoch numbering applied to authentic GPU state and training rows.
+    with tempfile.TemporaryDirectory(prefix="rolling-smoke-",dir=run/"preflight") as tmp:
+        root = Path(tmp)
+        epochs = {"EL":3,"IM":3}
+        key = "smoke"
+        for stage,last in epochs.items():
+            if stage=="IM":
+                optimizer = optimizer_for(model,"IM")
+                native.train_epoch(torch,model,ds,config(42,"cuda"),True,"cuda",optimizer=optimizer)
+            for epoch in range(1,last+1):
+                path = checkpoint(root,key,stage,epoch)
+                receipt = save_state(path,model,optimizer,ds,key,stage,epoch,boundary,{},"cuda")
+                retire(root,path,receipt,epochs)
+                if epoch==2:
+                    state,saved = open_state(path,boundary,key,stage,epoch)
+                    want_rng = binding.rng_identity(torch,np)
+                    other = BigMHC().cuda()
+                    other_ds = encode_native(Dataset,frame,{i:enc[a] for i,a in enumerate(alleles)},peptides,audited=True)
+                    other_optimizer = optimizer_for(other,stage)
+                    restore_epoch(other,other_optimizer,other_ds,state,saved,"cuda")
+                    need(binding.rng_identity(torch,np)==want_rng,"Resume RNG differs")
+                    need(np.array_equal(other_ds.df["_source"],ds.df["_source"]),"Resume order differs")
+                    for parameter, saved_parameter in zip(optimizer.state.values(),other_optimizer.state.values(),strict=True):
+                        need(parameter.keys()==saved_parameter.keys()
+                             and all(torch.equal(parameter[k],saved_parameter[k]) for k in parameter),
+                             "Resume optimizer tensors differ")
+                    del state,other,other_ds,other_optimizer
+        paths = root/"checkpoints"/key
+        need({p.name for p in paths.glob("*.pt")}=={"EL_03.pt","IM_02.pt","IM_03.pt"}
+             and len(list(paths.glob("*.json")))==6
+             and len(list((root/"checkpoint_retention"/key).glob("*.json")))==3,
+             "Rolling retention differs")
+        for stage,last in epochs.items():
+            state,receipt = open_state(checkpoint(root,key,stage,last),boundary,key,stage,last)
+            other = BigMHC().cuda().eval()
+            strict_state(other,state,receipt)
+            need(len(native.predict(torch,other,ds,16,"cuda"))==len(frame),"Endpoint smoke inference failed")
 
 
 if __name__ == "__main__":

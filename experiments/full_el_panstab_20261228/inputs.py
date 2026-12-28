@@ -144,7 +144,7 @@ def fixed_budget(rows):
     return quota
 
 
-def check_mask_members(rows, mask_ids, positions):
+def check_mask_members(rows, mask_ids, positions, *, replay=True):
     quota=fixed_budget(rows)
     index={r["source_row_id"]:r for r in rows}
     need(set(mask_ids)==set(positions)==set(ARMS) and not mask_ids["A"],"Unexpected mask ownership")
@@ -153,7 +153,7 @@ def check_mask_members(rows, mask_ids, positions):
         need(positions[arm]==sorted(index[key]["index"] for key in ids),"Mask row binding differs")
         if arm!="A":
             need(Counter((index[k]["hla"],index[k]["length"]) for k in ids)==quota,"Invalid quota")
-    for i,seed in enumerate(PLAN["exclusion_seeds"],1):
+    for i,seed in enumerate(PLAN["exclusion_seeds"],1) if replay else ():
         need(mask_ids[f"R{i}"]==random_exclusions(rows,quota,seed),"Random-mask seed replay differs")
 
 

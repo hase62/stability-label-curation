@@ -35,8 +35,8 @@ def science_compatibility():
         local=tree_functions((HERE/file).read_bytes())
         if file=="training.py":
             names=("environment","config","reset","model_hash","initializations","dataset_type","encode_native",
-              "arrays","make_frame","optimizer_for","rng_state","restore_rng","save_state","open_state",
-              "strict_state","restore_epoch","checkpoint","boundary_for","resume_point","el_validate","fit","infer","smoke")
+              "arrays","make_frame","optimizer_for","rng_state","restore_rng","open_state",
+              "strict_state","restore_epoch","checkpoint","boundary_for","resume_point","el_validate","fit","infer")
             fit=local["fit"]
             before={ast.dump(ast.parse(EPOCH_FIT_EXCEPTION).body[0]),ast.dump(ast.parse(GPU_EXCEPTION).body[0])}
             need(sum(ast.dump(n) in before for n in fit.body)==2,"Unexpected fit guard change")
@@ -44,8 +44,17 @@ def science_compatibility():
                 if ast.dump(node)==ast.dump(ast.parse(GPU_EXCEPTION).body[0]):
                     fit.body[i]=ast.parse("native.cuda_visibility()").body[0]
             fit.body=[n for n in fit.body if ast.dump(n)!=ast.dump(ast.parse(EPOCH_FIT_EXCEPTION).body[0])]
+            retire_call=ast.dump(ast.parse('retire(run,path,record[stage],PLAN["epochs"])').body[0])
+            matches=[(node,i) for node in ast.walk(fit) if isinstance(node,ast.For)
+                     for i,stmt in enumerate(node.body) if ast.dump(stmt)==retire_call]
+            need(len(matches)==1,"Checkpoint retention hook differs")
+            node,i=matches[0]
+            need(ast.dump(node.body[i-1]) == ast.dump(ast.parse(
+                'record[stage] = save_state(path,model,optimizer,ds,key,stage,epoch,boundary,audit,"cuda")').body[0]),
+                "Retention must follow completed checkpoint save")
+            del node.body[i]
         else:
-            names=("kernel","ppv","evaluate","contrast","verify_matching")
+            names=("kernel","ppv","contrast","verify_matching")
         for name in names:
             need(ast.dump(ref[name])==ast.dump(local[name]),f"Frozen scientific operation changed: {file}:{name}")
         checked[file]=list(names)

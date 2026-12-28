@@ -100,16 +100,67 @@ class FrozenRecipe(unittest.TestCase):
                 arm, _=key.split("_")
                 metric=.1+.01*ARMS.index(arm)
                 points={tag:{"AP":metric,"AUROC":.5,"PPV10":metric,"PPV20":metric+.01} for tag in STRATA}
-                draws={tag:np.array([[metric,.5],[metric+.01,.5],[np.nan,np.nan]]) for tag in STRATA}
+                draws={tag:np.array([[metric,.5,metric,metric],[metric+.01,.5,metric,metric],[np.nan,np.nan,np.nan,np.nan]]) for tag in STRATA}
                 packets[key]=(points,draws,{tag:{2:"no_positive"} for tag in STRATA},
                               {"epochs":{"IM":[{"steps":1}],"EL":[{"steps":2}]}})
             with self.assertRaisesRegex(ValueError,"21 authenticated"):
                 integrated(base,{k:v for k,v in packets.items() if k!="A_42"},{},"fixture")
             folder=integrated(base,packets,{},"fixture")
             self.assertEqual(len(rows(folder/"ABSOLUTE_METRICS.csv")),84)
-            self.assertEqual(len(rows(folder/"PAIRED_BOOTSTRAP.csv")),24)
+            self.assertEqual(len(rows(folder/"PAIRED_BOOTSTRAP.csv")),128)
             self.assertTrue(all(r["invalid_draws"]=="1" for r in rows(folder/"PAIRED_BOOTSTRAP.csv")))
-            self.assertEqual(len(rows(folder/"TOPK_DESCRIPTIVE.csv")),96)
+            self.assertEqual(len(rows(folder/"ABSOLUTE_METRICS_SEED_MEAN.csv")),28)
+
+    def test_exploratory_authorization_is_distinct_from_failure(self):
+        from protocol import EXPERIMENT, HERE, checkpoint_storage, execution_gate, sha
+        status = {"status":"EXPLORATORY_RELEASE","scope":EXPERIMENT,
+                  "measured_gate":"FAIL","engineering_pass":True,
+                  "measured_gate_sha256":"a"*64,"validation_zip_sha256":"b"*64,
+                  "amendment_sha256":sha(HERE/"EXPLORATORY_RELEASE.md"),
+                  "checkpoint_storage":checkpoint_storage()}
+        execution_gate(status)
+        for invalid in ({"status":"FAIL"},{"engineering_pass":False},{"measured_gate":"PASS"},
+                        {"amendment_sha256":"c"*64},{"checkpoint_storage":{"recent":1}}):
+            with self.assertRaises(ValueError):
+                execution_gate({**status,**invalid})
+
+    def test_weighted_tie_precision_matches_expanded_sample(self):
+        import numpy as np
+        from results import kernel, ppv, weighted_precision
+        labels = np.array([1,0,1,0,1])
+        scores = np.array([1.,1.,.7,.6,.6])
+        weights = np.array([1,11,5,7,1])
+        got = weighted_precision(kernel(labels,scores),weights)
+        for k in (10,20):
+            self.assertAlmostEqual(got[f"PPV{k}"],ppv(np.repeat(labels,weights),np.repeat(scores,weights),k))
+        self.assertIsNone(weighted_precision(kernel(labels,scores),np.ones(5,dtype=int))["PPV10"])
+
+    def test_retire_requires_healthy_replacement_and_preserves_history(self):
+        from protocol import put, read, sha
+        from retention import retire
+        with tempfile.TemporaryDirectory() as root:
+            run = Path(root)
+            key = "fixture"
+            directory = run/"checkpoints"/key
+            directory.mkdir(parents=True)
+            for stage in ("EL","IM"):
+                for epoch in (1,2,3):
+                    path=directory/f"{stage}_{epoch:02d}.pt"
+                    path.write_text(path.name)
+                    record={"key":key,"stage":stage,"epoch":epoch,"boundary":{"test":1},"file_sha256":sha(path)}
+                    put(path.with_suffix(".json"),record)
+                    if stage=="EL" and epoch==3:
+                        path.write_text("Corrupt state")
+                        with self.assertRaisesRegex(ValueError,"authenticated replacement"):
+                            retire(run,path,record,{"EL":3,"IM":3})
+                        self.assertTrue((directory/"EL_01.pt").is_file())
+                        path.write_text(path.name)
+                    retire(run,path,record,{"EL":3,"IM":3})
+            self.assertEqual(sorted(p.name for p in directory.glob("*.pt")),["EL_03.pt","IM_02.pt","IM_03.pt"])
+            self.assertEqual(len(list(directory.glob("*.json"))),6)
+            log = read(run/"checkpoint_retention"/key/"EL_01.json")
+            self.assertEqual(log["state"],"RETIRED")
+            self.assertEqual(log["file_sha256"],read(directory/"EL_01.json")["file_sha256"])
 
     def test_strata_and_random_replay(self):
         fixture=[]

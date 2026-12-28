@@ -151,6 +151,10 @@ def progress(run,role,destination):
     if gate:
         report.extend(f"\n- {r}" for r in gate["reasons"])
     if marker:
+        authorization=read(run/"GATE_STATUS.json")
+        report.append(f"\n実行許可 {authorization['status']}。")
+        if authorization["status"]=="EXPLORATORY_RELEASE":
+            report.append("\n事前登録の実測判定はFAILのままです。固定マスクで探索的に実施します。")
         report.append(f"\n手動復帰コマンド `{resume}`。")
     else:
         report.append("\n合格した手渡し契約の導入後に手動復帰コマンドを有効化。")
@@ -254,6 +258,9 @@ All arms used the same IM training rows and an unweighted objective. The primary
 with the arithmetic mean of the five random-arm AP estimates for each seed and then averages the three
 paired seed contrasts. The 2.5th and 97.5th percentiles of 10,000 common component-resampling attempts
 give conditional intervals for these fitted models and fixed masks. Percentile intervals are unadjusted.
+Precision at 10 and 20 uses a tie-averaged boundary, accounting for resampled multiplicity.
+The independent measured-stability qualification retained its FAIL because of sparse coverage and
+unresolved predictor training ancestry. A separate, frozen amendment authorized this exploratory fit.
 
 ## Results
 
@@ -283,7 +290,6 @@ def plot(folder):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     absolute=rows(folder/"ABSOLUTE_METRICS.csv")
-    paired=rows(folder/"FIGURE_PAIRED_AP_SOURCE.csv")
     table(folder/"FIGURE_ABSOLUTE_METRICS_SOURCE.csv",absolute)
     panels=[(c,s) for c in COHORTS for s in ("EL20","IM30")]
     for metric in ("AP","AUROC","PPV10","PPV20"):
@@ -298,17 +304,23 @@ def plot(folder):
         axes[0,0].legend(frameon=False)
         fig.savefig(folder/f"ABSOLUTE_{metric}.pdf")
         plt.close(fig)
-    fig,axes=plt.subplots(2,2,figsize=(9,6),layout="constrained")
-    labels=["H − random mean","H − A","Random mean − A"]
-    for ax,(c,s) in zip(axes.flat,panels,strict=True):
-        for i,contrast in enumerate(PLAN["contrasts"]):
-            r=next(r for r in paired if (r["cohort"],r["stage"],r["contrast"])==(c,s,contrast))
-            ax.hlines(i,float(r["lower_95"]),float(r["upper_95"]),color="C0")
-            ax.scatter(float(r["estimate"]),i,color="C0")
-        ax.axvline(0,c="0.45",lw=.8,ls="--")
-        ax.set(yticks=range(3),yticklabels=labels,title=f"{c} {s}",xlabel="Δ average precision")
-    fig.savefig(folder/"PAIRED_AP.pdf")
-    plt.close(fig)
+    for metric in ("AP","AUROC","PPV10","PPV20"):
+        paired=rows(folder/f"FIGURE_PAIRED_{metric}_SOURCE.csv")
+        names=list(dict.fromkeys(r["contrast"] for r in paired))
+        fig,axes=plt.subplots(2,2,figsize=(10,8),layout="constrained")
+        for ax,(c,s) in zip(axes.flat,panels,strict=True):
+            for i,contrast in enumerate(names):
+                r=next(r for r in paired if (r["cohort"],r["stage"],r["contrast"])==(c,s,contrast))
+                if r["lower_95"] and r["upper_95"]:
+                    ax.hlines(i,float(r["lower_95"]),float(r["upper_95"]),color="C0")
+                ax.scatter(float(r["estimate"]),i,color="C0",
+                           marker="o" if r["upper_95"] else "x")
+            ax.axvline(0,c="0.45",lw=.8,ls="--")
+            ax.set(yticks=range(len(names)),yticklabels=[x.replace("_minus_"," − ").replace("_mean"," mean")
+                   for x in names],title=f"{c} {s}",xlabel=f"Δ {metric}")
+        fig.savefig(folder/f"PAIRED_{metric}.pdf")
+        plt.close(fig)
+
 
 
 if __name__ == "__main__":

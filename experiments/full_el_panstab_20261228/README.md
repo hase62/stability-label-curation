@@ -1,7 +1,8 @@
 # Pan-specific stability and matched full-length EL deletion
 
-This follow-up runs only after the measured stability and engineering gates in
-[the preregistration](PREREGISTRATION.md) pass. The fixed GPU lanes contain 18 new fits. Three
+The [preregistration](PREREGISTRATION.md) retains its measured validation decision.
+The [exploratory amendment](EXPLORATORY_RELEASE.md) separately governs the current
+execution. The fixed GPU lanes contain 18 new fits. Three
 authenticated A fits, frozen IMPROVE/Neo cohorts and paired component draws come from the
 preceding Full EL study. The previous packets remain identified by their original experiment.
 
@@ -47,10 +48,14 @@ The measured source review records the checked panel and DTU digests and the evi
 quantitative, unmodified pMHC measurements and independent study origin. Missing provenance is
 carried as unresolved. Gate and benchmark details remain private.
 
-Execute `release-masks --role Z790` only from the verified implementation on public main
-after both gates pass. The release-only handoff is a private author transfer. On both hosts,
-`import-masks --role <role>` verifies and installs that immutable handoff against local frozen
-arrays. The role must match the physical Windows host.
+Z790 runs `release-exploratory --role Z790` from the pinned, verified implementation
+on public main. The command authenticates the previous validation ZIP and fixed masks,
+then exports and imports the author-only handoff. It does not run the stability predictor
+or select new masks. Z690-1 uses `import-masks --role Z690-1` with the unchanged
+`PanStab_FullEL_Masks.202612281357.zip` in Windows Known Downloads. The handoff
+supplies the exact source commit, frozen assignments, and input placement. It uses
+the preceding full EL prepared directory through `--legacy-prepared` when needed.
+The role must match the physical Windows host.
 
 After importing the authentic handoff:
 
@@ -65,5 +70,15 @@ BigMHC outcomes requires confirmed written scope in the private publication appr
 The Z690-1 fallback is the fixed author-mediated packet ZIP documented in
 [handoff.py](handoff.py). Scoring, masked data, validation output, checkpoints and proprietary
 software stay private. Final integration requires 21 authenticated packets and 84 conditions.
-AP and AUROC use the fixed paired draw intervals. PPV@10/20 uses tie-averaged point estimates
-and paired descriptive differences. A separate PPV bootstrap has not been implemented.
+AP, AUROC and precision at 10 and 20 use the fixed paired draws. Z790 and Z690-1
+recover precision draws for their own historical A packets from their original
+EL20/IM30 prediction files, without invoking a model. Authors can transfer those
+aggregate draws through the same private packet ZIP. A-dependent precision intervals
+require all three historical A precision supplements. If recovery fails, the report
+retains point estimates and identifies the unavailable intervals. The precision
+intervals for H versus the random contrasts have no dependency on A.
+
+The pipeline writes the integrated report, figures and source data to the author
+ZIP. [The public results directory](results/) holds permitted releases once
+available. Approval for the downstream BigMHC tables does not authorize publication
+of the licensed predictor, its predictions or its numerical validation.

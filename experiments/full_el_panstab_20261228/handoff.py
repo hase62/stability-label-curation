@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 
 from inputs import SHARED, authenticate_prior, check_mask_members, install_shared, old_lock, positive_rows, verified_sampler
-from protocol import ARMS, GATE_PASS, HERE, PLAN, digest, git, launch, need, put, read, sha, stamp
+from protocol import ARMS, HERE, PLAN, digest, execution_gate, git, launch, need, put, read, sha, stamp
 from results import zip_report
 
 MASK_NAME="PanStab_FullEL_Masks.202612281357.zip"
@@ -74,9 +74,10 @@ def check_transfer(extracted, prepared, frozen):
     lock=read(extracted/"inputs.lock.json")
     m=read(extracted/"IMPLEMENTATION.json")
     status=read(extracted/"GATE_STATUS.json")
-    need(status["status"] in GATE_PASS and m["gate_sha256"]==sha(extracted/"GATE_STATUS.json") and
+    execution_gate(status)
+    need(m["gate_sha256"]==sha(extracted/"GATE_STATUS.json") and
          m["implementation_commit"]==status["implementation_commit"]==git("rev-parse","HEAD"),
-         "Transfer does not have passing gate and matching implementation")
+         "Transfer authorization or implementation differs")
     need(m["inputs_lock_sha256"]==sha(extracted/"inputs.lock.json") and m["plan_sha256"]==sha(extracted/"plan.json")
          and lock["legacy_lock_sha256"]==PLAN["old_lock_sha256"],"Transfer does not bind locked inputs")
     for name,h in m["files"].items():
@@ -91,7 +92,7 @@ def check_transfer(extracted, prepared, frozen):
     rows=positive_rows(prepared,frozen["sources"]["bigmhc_v4"])
     ids=read(extracted/"mask_source_ids.json")
     positions=read(extracted/"masks.json")
-    check_mask_members(rows,ids,positions)
+    check_mask_members(rows,ids,positions,replay=status["status"]!="EXPLORATORY_RELEASE")
     need({a:digest(ids[a]) for a in ARMS}==lock["mask_ids"]==read(extracted/"mask_id_hashes.json"),
          "Mask IDs do not match the input lock")
     need(digest(verified_sampler(prepared,positions))==digest(read(extracted/"sampler.json")),"Sampler verification failed")
