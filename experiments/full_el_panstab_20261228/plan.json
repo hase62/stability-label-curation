@@ -1,0 +1,112 @@
+{
+  "experiment": "full-el-panstab-20261228-v1",
+  "roles": {
+    "Z790": [
+      [
+        "H_123",
+        "R1_456",
+        "R2_42",
+        "R3_123",
+        "R4_456",
+        "R5_42"
+      ]
+    ],
+    "Z690-1": [
+      [
+        "H_42",
+        "R1_123",
+        "R2_456",
+        "R3_42",
+        "R4_123",
+        "R5_456"
+      ],
+      [
+        "H_456",
+        "R1_42",
+        "R2_123",
+        "R3_456",
+        "R4_42",
+        "R5_123"
+      ]
+    ]
+  },
+  "optimizer": {
+    "lr": 5e-05,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.01
+  },
+  "batch_size": 16,
+  "EL_negfrac": 0.99,
+  "epochs": {
+    "EL": 20,
+    "IM": 30
+  },
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "exclusion_seeds": [
+    20264101,
+    20264102,
+    20264103,
+    20264104,
+    20264105
+  ],
+  "split_seed": 42,
+  "bootstrap_seed": 262742,
+  "draws": 10000,
+  "contrasts": [
+    "H_minus_R_mean",
+    "H_minus_A",
+    "R_mean_minus_A"
+  ],
+  "historical_public_commit": "d0fa07573f53abbb78fcae1224921408c2944ac4",
+  "legacy_a": {
+    "A_42": "z690_1",
+    "A_123": "z690_1",
+    "A_456": "z790"
+  },
+  "dtu_sha256": "5f2c6e82d198705a66974b4e42a0ed1412124c4b1e8f7033c7cd43bbdac07f67",
+  "old_implementation": "e4b6b8ddf2dcccc0b14f4621445d1d63cb70f8ab",
+  "old_release": "1a85d4bd5ea83f82b8d048071961e5bae4a9495d",
+  "old_lock_sha256": "32c8b12dce3f7d5624923622a29997494827644c180bceb4ebdeeddf31f997b7",
+  "gate": {
+    "primary_assay": "SPA",
+    "primary_temperature_c": 37,
+    "primary_measured_hours": "positive",
+    "external_exclusion": "peptide exact and edit distance <=1 across HLA",
+    "technical_repeats": "median within peptide + HLA + assay + temperature",
+    "min_unique_per_stratum": 10,
+    "min_unique_per_group": 30,
+    "min_strata_per_group": 2,
+    "min_macro_spearman": 0.2,
+    "reverse_support": "adequate secondary or length-specific group macro <= -0.20",
+    "rank_value": "stability-only Thalf(h), ascending; source_row_id for ties",
+    "known_hla": "canonical HLA in published DTU table; name match alone does not prove sampling in every fit"
+  },
+  "population": {
+    "train": 13790251,
+    "validation": 1532261,
+    "im": 6122,
+    "positive": 233152,
+    "alleles": 149,
+    "strata": 733,
+    "active_strata": 542,
+    "active_alleles": 120,
+    "removed": 23006,
+    "length_quota": {
+      "8": 1673,
+      "9": 13175,
+      "10": 4285,
+      "11": 2663,
+      "12": 710,
+      "13": 339,
+      "14": 161
+    }
+  }
+}
