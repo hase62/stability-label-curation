@@ -11,7 +11,7 @@ import sys
 import time
 
 import numpy as np
-from protocol import COHORTS, JST, PLAN, REPO, assigned, git, put, read, rows, stamp, table, text
+from protocol import ARMS, COHORTS, JST, PLAN, REPO, assigned, git, put, read, rows, stamp, table, text
 from results import RESULT_PATH, zip_report
 
 BATCH = re.compile(r"\b(EL|IM) batch (\d+)/(\d+) loss ([0-9.]+)")
@@ -69,6 +69,18 @@ def state(run,role):
         for lane in (run/"supervisors").glob("lane-*.json"):
             current = read(lane)
             if current.get("key")==key and live(current["child_pid"],current["child_start"]):
+                if current.get("log") and not records:
+                    log=Path(current["log"])
+                    if log.is_file():
+                        content=tail(log)
+                        batches=BATCH.findall(content)
+                        epochs=EPOCH.findall(content)
+                        info.update(log=str(log),log_jst=datetime.fromtimestamp(log.stat().st_mtime,JST).isoformat(timespec="seconds"))
+                        if batches:
+                            stage,batch,total,_=batches[-1]
+                            info.update(stage=stage,batch=int(batch),batches=int(total))
+                        if epochs:
+                            info.update(stage=epochs[-1][1],epoch=int(epochs[-1][2]))
                 info.update(status="稼働中",subprocess=current["phase"],pid=current["child_pid"],
                             gpu=current["gpu"],supervisor=current["pid"])
                 if current["phase"]=="fit" and "epoch" not in info:
@@ -177,10 +189,17 @@ def progress(run,role,destination):
     for key,r in current.items():
         if "log" in r:
             report.append(f"\n{key} `{r['log']}`")
-    for artifact in ("validation_zip.json","mask_zip.json","machine_zip.json","integrated_zip.json"):
+    for artifact in ("validation_zip.json","mask_zip.json","machine_zip.json","h_vs_a_zip.json","integrated_zip.json"):
         if (run/artifact).is_file():
             r = read(run/artifact)
             report.append(f"\n成果物 `{r['path']}`、{r['bytes']:,} bytes、SHA-256 `{r['sha256']}`。")
+    for name in ("h_vs_a_zip.json","integrated_zip.json"):
+        artifact = run/name
+        if artifact.is_file():
+            evidence = read(artifact)
+            for key in ("commit_url","result_url","csv_url"):
+                if evidence.get(key):
+                    report.append(f"\n公開先 {evidence[key]}")
     if remote.get("error"):
         report.append(f"\n回収・公開の最終障害 {remote['error']}")
     text(destination/PROGRESS[role],"\n".join(report)+"\n")
@@ -285,22 +304,48 @@ unresolved predictor training ancestry. A separate, frozen amendment authorized 
     text(folder/"REPORT_JA.md","\n\n".join(result)+"\n")
 
 
+def early_report(folder,marker):
+    table_rows = rows(folder/"PAIRED_BOOTSTRAP.csv")
+    opening = """# PanStab Full EL H と A の先行比較
+
+既存の無介入Aと低予測安定性で除外したHを同じ3 seedで比較しました。
+各seedのH−Aを求めてから算術平均し、共通の成分再標本化10,000回で
+条件付き95% percentile区間を算出しました。IMPROVEとNeoは既存の
+探索的評価集団です。事前登録の実測判定はFAILであり、補助測定の逆方向と
+学習元からの独立性に未解決の点が残ります。
+
+この段階で推定したのは無介入Aに対する差です。ランダム除外との公平な
+対応差は対照系列の完了後に評価します。
+
+|コホート|時点|指標|H−A|条件付き95%区間|有効draw|
+|---|---|---|---|---|---|
+"""
+    body = []
+    for r in table_rows:
+        interval = (f"[{float(r['lower_95']):+.6f}, {float(r['upper_95']):+.6f}]"
+                    if r["lower_95"] and r["upper_95"] else "未定義")
+        body.append(f"|{r['cohort']}|{r['stage']}|{r['metric']}|"
+                    f"{float(r['estimate']):+.6f}|{interval}|{r['valid_draws']}|")
+    text(folder/"REPORT_JA.md",opening+"\n".join(body)+f"\n\n運用版 `{marker['implementation_commit']}`。\n")
+
+
 def plot(folder):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     absolute=rows(folder/"ABSOLUTE_METRICS.csv")
     table(folder/"FIGURE_ABSOLUTE_METRICS_SOURCE.csv",absolute)
+    arms=[arm for arm in ARMS if any(r["arm"]==arm for r in absolute)]
     panels=[(c,s) for c in COHORTS for s in ("EL20","IM30")]
     for metric in ("AP","AUROC","PPV10","PPV20"):
         fig,axes=plt.subplots(2,2,figsize=(9,6),layout="constrained")
         for ax,(cohort,stage) in zip(axes.flat,panels,strict=True):
-            for i,arm in enumerate(ARMS):
+            for i,arm in enumerate(arms):
                 values=[r for r in absolute if (r["arm"],r["cohort"],r["stage"])==(arm,cohort,stage)]
                 for r in values:
                     j=int(r["figure_seed"])
                     ax.scatter(i+(j-2)*.12,float(r[metric]),c=f"C{j-1}",label=f"Seed {j}" if i==0 else None)
-            ax.set(xticks=range(len(ARMS)),xticklabels=ARMS,title=f"{cohort} {stage}",ylabel=metric)
+            ax.set(xticks=range(len(arms)),xticklabels=arms,title=f"{cohort} {stage}",ylabel=metric)
         axes[0,0].legend(frameon=False)
         fig.savefig(folder/f"ABSOLUTE_{metric}.pdf")
         plt.close(fig)

@@ -1,6 +1,7 @@
 # Pan-specific stability and matched full-length EL deletion
 
-**The December 28 mask handoff is on [execution hold](EXECUTION_HOLD.md).**
+**The revised [exploratory continuation](FULL_RELEASE.md) authorizes all 18 fixed fits.**
+The earlier [hold record](EXECUTION_HOLD.md) applies to the withdrawn handoff.
 
 The [preregistration](PREREGISTRATION.md) retains its measured validation decision.
 The [exploratory amendment](EXPLORATORY_RELEASE.md) separately governs the current
@@ -50,14 +51,12 @@ The measured source review records the checked panel and DTU digests and the evi
 quantitative, unmodified pMHC measurements and independent study origin. Missing provenance is
 carried as unresolved. Gate and benchmark details remain private.
 
-Z790 runs `release-exploratory --role Z790` from the pinned, verified implementation
-on public main. The command authenticates the previous validation ZIP and fixed masks,
-then exports and imports the author-only handoff. It does not run the stability predictor
-or select new masks. Z690-1 uses `import-masks --role Z690-1` with the unchanged
-`PanStab_FullEL_Masks.202612281357.zip` in Windows Known Downloads. The handoff
-supplies the exact source commit, frozen assignments, and input placement. It uses
-the preceding full EL prepared directory through `--legacy-prepared` when needed.
-The role must match the physical Windows host.
+Z790 issues the current handoff with `release-campaign --role Z790`. On Z690-1
+place the private `PanStab_FullEL_Masks_Z690-1_H.202612282246.zip` in Windows Known
+Downloads, check out the operational commit in `IMPLEMENTATION.json`, then run
+`import-masks --role Z690-1`. It binds both GPU lanes and all 12 receiver fits.
+Use `--legacy-prepared` to point to the authenticated earlier Full EL cache if
+required. The earlier handoffs remain archival.
 
 After importing the authentic handoff:
 
@@ -86,23 +85,10 @@ available. Approval for the downstream BigMHC tables does not authorize publicat
 of the licensed predictor, its predictions or its numerical validation.
 
 
-### GitHub transport update for the December 28 mask handoff
+## Result locations
 
-The first sealed checkout includes a remote archive reader that rejects a
-Git-generated ancestor directory. Keep using the commit in `IMPLEMENTATION.json`
-for training and evaluation. Use `collect_pinned.py` from the separately published
-operations checkout to attach the corrected GitHub transport. It leaves the archived
-scientific runner, scores and recorded implementation commit intact.
-
-After an authorized release supersedes the hold, verify the handoff and run the GPU
-smoke check from the pinned source. The operations launcher supports the following form:
-
-```bash
-python collect_pinned.py --source <pinned_checkout>/experiments/full_el_panstab_20261228 \
-  start --role Z690-1 --plot-python <pinned_plot_python>
-```
-
-If the lanes are already running, stop only the old collector after identifying the
-PID from `supervisors/postprocess.json`. Start the new collector using the same
-wrapper and `postprocess` instead of `start`. It obtains the same exclusive
-collection lock. For the coordinator, use `--role Z790`.
+The collector publishes eligible aggregate packets in [the experiment results](results/).
+The six-fit early [H versus A comparison](results/h_vs_a/) precedes the [21-fit
+integration](results/integrated/) when the applicable packets and precision draws
+are available. Both use the frozen paired component draws. Private results can be
+transported as `PanStab_FullEL_Z690-1_Packets.202612281357.zip`.

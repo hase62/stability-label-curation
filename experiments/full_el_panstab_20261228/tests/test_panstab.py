@@ -127,6 +127,18 @@ class FrozenRecipe(unittest.TestCase):
             self.assertTrue(all(r["invalid_draws"]=="1" for r in rows(folder/"PAIRED_BOOTSTRAP.csv")))
             self.assertEqual(len(rows(folder/"ABSOLUTE_METRICS_SEED_MEAN.csv")),28)
 
+            early_keys = {k:v for k,v in packets.items() if k.split("_")[0] in {"A","H"}}
+            early = integrated(base,early_keys,{},"fixture",early=True)
+            self.assertEqual(len(rows(early/"ABSOLUTE_METRICS.csv")),24)
+            self.assertEqual({r["contrast"] for r in rows(early/"PAIRED_BOOTSTRAP.csv")},{"H_minus_A"})
+            self.assertEqual(len(rows(early/"PAIRED_BOOTSTRAP.csv")),16)
+
+    def test_only_inherited_h123_uses_its_original_implementation(self):
+        from results import fit_marker
+        marker = {"implementation_commit":"campaign","fit_implementations":{"H_123":"original"}}
+        self.assertEqual(fit_marker(marker,"H_123")["implementation_commit"],"original")
+        self.assertEqual(fit_marker(marker,"R1_456")["implementation_commit"],"campaign")
+
     def test_exploratory_authorization_is_distinct_from_failure(self):
         from protocol import EXPERIMENT, HERE, checkpoint_storage, execution_gate, sha
         status = {"status":"EXPLORATORY_RELEASE","scope":EXPERIMENT,

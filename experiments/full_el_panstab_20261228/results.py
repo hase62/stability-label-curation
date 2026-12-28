@@ -71,11 +71,16 @@ def public_gzip(path, records):
     temp.replace(path)
 
 
+def fit_marker(marker,key):
+    override = marker.get("fit_implementations",{}).get(key)
+    return {**marker,"implementation_commit":override} if override else marker
+
+
 def evaluate(run,key,role,marker,lock):
     from inputs import jsonl
     from training import boundary_for, checkpoint
     arm,seed = key.split("_")
-    boundary = boundary_for(run,key,lock,marker)
+    boundary = boundary_for(run,key,lock,fit_marker(marker,key))
     pred = read(run/"workers"/key/"predictions_complete.json")
     need(pred["strict_reload"] and pred["boundary"]==boundary and set(pred["vectors"])=={
          f"{s}_{c}" for c,s in STRATA},"Missing/incompatible strict inference receipt")
@@ -119,10 +124,16 @@ def evaluate(run,key,role,marker,lock):
     table(output/"metrics.csv",point)
     public_gzip(output/"draw_metrics.csv.gz",draws)
     epochs = {}
+    checkpoint_history = {}
     for stage,m in PLAN["epochs"].items():
         history = [read(checkpoint(run,key,stage,e).with_suffix(".json")) for e in range(1,m+1)]
         need(all(r["epoch"]==i and r["boundary"]==boundary and r["key"]==key
                  for i,r in enumerate(history,1)),"Epoch lineage differs")
+        checkpoint_history[stage] = [{"epoch":r["epoch"],"file_sha256":r["file_sha256"],
+            "state_sha256":r["state_sha256"],"receipt_sha256":sha(checkpoint(run,key,stage,r["epoch"]).with_suffix(".json"))}
+            for r in history]
+        endpoint = checkpoint(run,key,stage,m)
+        need(endpoint.is_file() and sha(endpoint)==history[-1]["file_sha256"],"Final checkpoint SHA-256 differs")
         epochs[stage] = [{"epoch":r["epoch"],"steps":r["audit"]["optimization_steps"],
                           "sample_order":r["audit"]["sample_order"],"skip_mask":r["audit"]["skip_mask"],
                           "RNG_before":r["audit"]["RNG_before"],"RNG_after":r["audit"]["RNG_after"],
@@ -131,7 +142,8 @@ def evaluate(run,key,role,marker,lock):
                  if name.startswith(stage)), "Endpoint prediction lineage differs")
     receipt = {"experiment":EXPERIMENT,"status":"PASS","role":role,"key":key,"boundary":boundary,
                "cohorts":lock["cohorts"],"point_rows":4,"draw_rows":len(draws),
-               "predictions":pred["vectors"],"epochs":epochs,"invalid_draws":invalid_counts,
+               "predictions":pred["vectors"],"epochs":epochs,"checkpoint_history":checkpoint_history,
+               "invalid_draws":invalid_counts,
                "files":{n:sha(output/n) for n in ("metrics.csv","draw_metrics.csv.gz")}}
     put(output/"receipt.json",receipt)
     validate_packet(output,role,key,marker,lock)
@@ -155,6 +167,7 @@ def validate_packet(path,role,key,marker,lock, historical=False):
         marker=read(OLD/"launch.json")
         need(marker["implementation_commit"]==PLAN["old_implementation"],"Historical implementation differs")
         lock=old_lock()
+    marker = fit_marker(marker,key)
     r = read(path/"receipt.json")
     arm,seed = key.split("_")
     expected = {"implementation":marker["implementation_commit"],"input_digest":digest(lock),
@@ -209,6 +222,13 @@ def validate_packet(path,role,key,marker,lock, historical=False):
     need(set(r["epochs"])==set(PLAN["epochs"]),"Missing training stage")
     for stage, count in PLAN["epochs"].items():
         need([v["epoch"] for v in r["epochs"][stage]]==list(range(1,count+1)),"Missing authenticated epoch")
+        if not historical and marker.get("campaign_scope")=="all_18":
+            history = r["checkpoint_history"][stage]
+            need([v["epoch"] for v in history]==list(range(1,count+1))
+                 and all(len(v[field])==64 for v in history for field in
+                         ("file_sha256","state_sha256","receipt_sha256")),"Checkpoint history incomplete")
+            need(all(v["checkpoint"]==history[-1]["state_sha256"] for name,v in r["predictions"].items()
+                     if name.startswith(stage)),"Published checkpoint/prediction lineage differs")
     return m,{k:np.array([v[i] for i in range(PLAN["draws"])]) for k,v in d.items()},dict(u),r
 
 
@@ -273,20 +293,26 @@ def all_contrasts(a,h,random_arms):
     return (*contrast(a,h,random_arms),*(h-r for r in random_arms))
 
 
-def integrated(run,packets,bad,remote_sha,precision_evidence=()):
-    need(set(packets)==KEYS and not bad,"Integrated results require precisely the 21 authenticated keys")
+def integrated(run,packets,bad,remote_sha,precision_evidence=(),*,early=False):
+    arms = ARMS[:2] if early else ARMS
+    names = ("H_minus_A",) if early else CONTRASTS
+    expected = {f"{arm}_{seed}" for arm in arms for seed in SEEDS}
+    need(expected<=set(packets) and (early or set(packets)==expected) and not bad,
+         "Integrated results require " + ("the six authenticated A/H keys" if early else
+                                         "precisely the 21 authenticated keys"))
+    packets = {k:packets[k] for k in expected}
     verify_matching(packets)
-    folder = run/"integrated"
+    folder = run/("h_vs_a" if early else "integrated")
     folder.mkdir(exist_ok=True)
     absolute, seeded, pooled, means = [],[],[],[]
     for cohort,stage in sorted(STRATA):
         tag = cohort,stage
         labels = {"cohort":cohort,"stage":stage}
         for seed_i,seed in enumerate(SEEDS,1):
-            for arm in ARMS:
+            for arm in arms:
                 metrics = packets[f"{arm}_{seed}"][0][tag]
                 absolute.append({**labels,"arm":arm,"seed":seed,"figure_seed":seed_i,**metrics})
-        for arm in ARMS:
+        for arm in arms:
             means.append({**labels,"arm":arm,**{m:float(np.mean([packets[f"{arm}_{seed}"][0][tag][m]
                                                              for seed in SEEDS])) for m in METRICS}})
         for j,metric in enumerate(METRICS):
@@ -296,15 +322,19 @@ def integrated(run,packets,bad,remote_sha,precision_evidence=()):
                     return packets[f"{a}_{seed}"][0][tag][metric]
                 def draws(a):
                     return packets[f"{a}_{seed}"][1][tag][:,j]
-                p = all_contrasts(point("A"),point("H"),[point(a) for a in ARMS[2:]])
-                d = all_contrasts(draws("A"),draws("H"),[draws(a) for a in ARMS[2:]])
+                if early:
+                    p = (point("H")-point("A"),)
+                    d = (draws("H")-draws("A"),)
+                else:
+                    p = all_contrasts(point("A"),point("H"),[point(a) for a in ARMS[2:]])
+                    d = all_contrasts(draws("A"),draws("H"),[draws(a) for a in ARMS[2:]])
                 points_by_seed.append(p)
                 draws_by_seed.append(d)
                 seeded.extend({**labels,"metric":metric,"seed":seed,"figure_seed":seed_i,
-                               "contrast":name,"estimate":v} for name,v in zip(CONTRASTS,p,strict=True))
+                               "contrast":name,"estimate":v} for name,v in zip(names,p,strict=True))
             avg=np.mean(points_by_seed,axis=0)
             draw_mean=np.mean(draws_by_seed,axis=0)
-            for name,v,draw in zip(CONTRASTS,avg,draw_mean,strict=True):
+            for name,v,draw in zip(names,avg,draw_mean,strict=True):
                 valid=np.isfinite(draw)
                 lo,hi=np.quantile(draw[valid],[0.025,0.975],method="linear") if valid.any() else (None,None)
                 reason = ""
@@ -315,7 +345,8 @@ def integrated(run,packets,bad,remote_sha,precision_evidence=()):
                 pooled.append({**labels,"metric":metric,"contrast":name,"estimate":float(v),
                                "lower_95":lo,"upper_95":hi,"valid_draws":int(valid.sum()),
                                "invalid_draws":int((~valid).sum()),"interval_unavailable":reason})
-    need(len(absolute)==84 and len(seeded)==384 and len(pooled)==128,"Unexpected pooled dimensions")
+    need((len(absolute),len(seeded),len(pooled)) == ((24,48,16) if early else (84,384,128)),
+         "Unexpected pooled dimensions")
     table(folder/"ABSOLUTE_METRICS.csv",absolute)
     table(folder/"ABSOLUTE_METRICS_SEED_MEAN.csv",means)
     table(folder/"PAIRED_BY_SEED.csv",seeded)
@@ -324,7 +355,7 @@ def integrated(run,packets,bad,remote_sha,precision_evidence=()):
           ("cohort","stage","arm","seed","figure_seed","AP")} for r in absolute])
     for metric in METRICS:
         table(folder/f"FIGURE_PAIRED_{metric}_SOURCE.csv",[r for r in pooled if r["metric"]==metric])
-    put(folder/"VERIFIED_REMOTE_INPUTS.json",{"main_commit":remote_sha,"keys":sorted(packets),"conditions":84,
+    put(folder/"VERIFIED_REMOTE_INPUTS.json",{"main_commit":remote_sha,"keys":sorted(packets),"conditions":len(absolute),
          "rejected":bad,"historical_A_precision_draws":dict(precision_evidence),
          "receipt_digests":{k:digest(packets[k][3]) for k in sorted(packets)}})
     for name in ("population_by_stratum.csv","population_flow.json","sampler.json"):

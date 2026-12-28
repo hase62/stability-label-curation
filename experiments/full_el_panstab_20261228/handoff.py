@@ -99,14 +99,36 @@ def check_transfer(extracted, prepared, frozen):
     return lock
 
 
-def install_transfer(run, zip_path, prior):
+def install_transfer(run, zip_path, prior, *, campaign=False):
     frozen=authenticate_prior(prior)
     install_shared(run,prior,frozen)
     with tempfile.TemporaryDirectory(prefix="handoff-",dir=run) as temp:
         extracted=Path(temp)
-        inspect_zip(zip_path,extracted,MASK_MEMBERS)
+        extra = {"Z690-1_ASSIGNMENT.json","PUBLICATION_SCOPE.json"} if campaign else set()
+        inspect_zip(zip_path,extracted,MASK_MEMBERS|extra)
         need(read(extracted/"GATE_STATUS.json")["status"] != H123_GATE, "Use the restricted Z790 launcher for this ZIP")
         lock=check_transfer(extracted,run/"prepared",frozen)
+        if campaign:
+            from campaign import H123_IMPLEMENTATION, H123, RECEIVER
+            from protocol import EXPERIMENT, assigned
+            m = read(extracted/"IMPLEMENTATION.json")
+            status = read(extracted/"GATE_STATUS.json")
+            need(status["status"]=="EXPLORATORY_RELEASE" and status["campaign_scope"]=="all_18"
+                 and status["continuation_sha256"]==sha(HERE/"FULL_RELEASE.md")
+                 and m["fit_implementations"]=={H123:H123_IMPLEMENTATION},"Incomplete continuation authorization")
+            need(read(extracted/"Z690-1_ASSIGNMENT.json")=={
+                 "host":RECEIVER,"keys":assigned(RECEIVER),"lanes":PLAN["roles"][RECEIVER],
+                 "authorization":"EXPLORATORY_RELEASE","fits":12},"Receiver assignment differs from fixed plan")
+            approval = read(extracted/"PUBLICATION_SCOPE.json")
+            need(approval["experiment"]==EXPERIMENT and approval["implementation_commit"]==m["implementation_commit"]
+                 and approval["scope"]=={"bigmhc_packets":True,"bigmhc_integrated":True,
+                    "licensed_software_or_models":False,"masks_or_individual_rows":False,
+                    "netmhcstabpan_benchmark":False} and approval.get("written_evidence_reference"),
+                 "Unexpected publication scope")
+            record = run/"private/PUBLICATION_APPROVAL.json"
+            if not record.exists():
+                put(record,approval)
+            need(read(record)==approval,"Different publication scope already installed")
         for name in ("masks.json","mask_id_hashes.json","sampler.json","population_flow.json"):
             dest=run/"prepared"/name
             if not dest.exists():

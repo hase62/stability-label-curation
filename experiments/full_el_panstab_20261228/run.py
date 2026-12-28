@@ -14,10 +14,11 @@ import traceback
 
 from protocol import EXPERIMENT, HERE, JST, KEYS, PLAN, ROLES, assigned, downloads, exclusive, launch, need, put, read
 from protocol import roots, sha, stamp, text, validate_plan
+from campaign import H123, NAME as CAMPAIGN_ZIP
 
 SCRIPT = Path(__file__).resolve()
 PAUSE = 90
-COMMANDS = ("audit","validate-stability","release-masks","release-exploratory","import-masks","verify","start","resume","status",
+COMMANDS = ("release-campaign","audit","validate-stability","release-masks","release-exploratory","import-masks","verify","start","resume","status",
             "collect","finalize","lane","fit","infer","postprocess","smoke")
 TO_RETRY = ("Resource temporarily unavailable","temporarily unavailable","Input/output error","Connection timed out")
 
@@ -107,6 +108,9 @@ def lane(args):
     need(any(g[0]==gpu and g[1]==uuid for g in recorded),"GPU assignment changed")
     record = args.run/"supervisors"/f"lane-{gpu}.json"
     base = {"pid":os.getpid(),"process_start":proc_start(os.getpid()),"gpu":gpu,"uuid":uuid,"started":stamp()}
+    if args.role=="Z790":
+        from campaign import await_h123
+        await_h123(args.run,record,base)
     lock_root=roots().project_runs_dir/".gpu-fencing"
     with exclusive(lock_root/f"{uuid}.lock"), exclusive(args.run/"locks"/f"gpu-{uuid}.lock"):
         cuda=subprocess.check_output(["nvidia-smi","--query-compute-apps=pid,gpu_uuid",
@@ -184,6 +188,45 @@ def machine_handoff(args,ready,marker):
     put(status,save_verified(folder,output,paths))
     if args.role=="Z690-1":
         put(args.run/"private_transfer_receipt.json",save_verified(folder,args.downloads/PACKETS_NAME,paths))
+
+
+def early_handoff(args, marker, packets, bad, remote_sha, precision_evidence):
+    from report import early_report
+    from results import RESULT_PATH, integrated, publish
+    from handoff import save_verified
+    from protocol import SEEDS
+    keys = {f"{arm}_{seed}" for arm in ("A","H") for seed in SEEDS}
+    if bad or not keys<=set(packets) or set(precision_evidence)!=set(PLAN["legacy_a"]):
+        return
+    state = args.run/"h_vs_a_zip.json"
+    folder = args.run/"h_vs_a"
+    if not state.is_file():
+        folder = integrated(args.run,packets,bad,remote_sha,precision_evidence,early=True)
+        early_report(folder,marker)
+        subprocess.run([args.plot_python,str(HERE/"report.py"),str(folder)],check=True,
+                       env={**worker_env(),"MPLCONFIGDIR":str(args.run/"private/matplotlib")})
+        files = early_public_files(folder)
+        local = args.downloads/f"PanStab_FullEL_H_vs_A.{datetime.now(JST).strftime('%Y%m%d%H%M')}.zip"
+        pack = save_verified(folder,local,files)
+        put(state,{**pack,"published":None})
+    if public_allowed(args.run,"bigmhc_integrated") and not read(state).get("published"):
+        files = early_public_files(folder)
+        commit = publish(args.run,"h_vs_a",{RESULT_PATH/"h_vs_a"/p.name:p for p in files})
+        relative = RESULT_PATH/"h_vs_a"
+        base = "https://github.com/hase62/stability-label-curation"
+        put(state,{**read(state),"published":commit,"commit_url":f"{base}/commit/{commit}",
+                   "result_url":f"{base}/tree/{commit}/{relative}",
+                   "csv_url":f"{base}/blob/{commit}/{relative}/PAIRED_BOOTSTRAP.csv"})
+
+
+def early_public_files(folder):
+    names = {"ABSOLUTE_METRICS.csv","ABSOLUTE_METRICS_SEED_MEAN.csv","PAIRED_BY_SEED.csv",
+             "PAIRED_BOOTSTRAP.csv","REPORT_JA.md","VERIFIED_REMOTE_INPUTS.json"}
+    files = [p for p in folder.iterdir() if p.name in names or
+             (p.name.startswith("FIGURE_") and p.suffix==".csv") or
+             (p.name.startswith(("PAIRED_","ABSOLUTE_")) and p.suffix==".pdf")]
+    need(names<=set(p.name for p in files),"Incomplete H versus A handoff")
+    return files
 
 
 def public_allowed(run,scope):
@@ -298,7 +341,10 @@ def cycle(args, integrate=True):
     receipt={"historical_A_precision_draws":sorted(precision_evidence),"verified":sorted(packets),"missing":sorted(KEYS-set(packets)),
          "rejected":bad,"local_evaluation_issues":errors,"main":remote_sha,"at":stamp(),"error":net_error}
     put(args.run/"collection.json",receipt)
-    if not integrate or role!="Z790" or set(packets)!=KEYS or bad:
+    if not integrate or role!="Z790":
+        return
+    early_handoff(args,m,packets,bad,remote_sha,precision_evidence)
+    if set(packets)!=KEYS or bad:
         return
     folder=args.run/"integrated"
     state=args.run/"integrated_zip.json"
@@ -312,10 +358,12 @@ def cycle(args, integrate=True):
             shutil.copyfile(src,folder/src.name)
         shutil.copyfile(args.run/"GATE_STATUS.json",folder/"GATE_STATUS.json")
         shutil.copyfile(HERE/"EXPLORATORY_RELEASE.md",folder/"EXPLORATORY_RELEASE.md")
-        shutil.copyfile(args.run/"preflight/EXPLORATORY_RELEASE_REVIEW.json",folder/"EXPLORATORY_RELEASE_REVIEW.json")
+        review = roots().project_runs_dir/EXPERIMENT/"preflight/EXPLORATORY_RELEASE_REVIEW.json"
+        shutil.copyfile(review,folder/"EXPLORATORY_RELEASE_REVIEW.json")
+        shutil.copyfile(HERE/"FULL_RELEASE.md",folder/"FULL_RELEASE.md")
         for name in ("SOURCE_AND_LICENSE_MANIFEST.json","MASK_COVERAGE_BY_STRATUM.csv","GATE_REPORT.json",
                      "STABILITY_VALIDATION_STRATA.csv","STABILITY_VALIDATION_COVERAGE.csv"):
-            shutil.copyfile(args.run/"private"/name,folder/name)
+            shutil.copyfile(roots().project_runs_dir/EXPERIMENT/"private"/name,folder/name)
         text(folder/"REPRODUCTION.md","See the pinned implementation and private handoff contract. "
              "No weights, raw predictions or direct stability benchmark are included.\n")
         target=args.downloads/f"PanStab_FullEL_Integrated.{datetime.now(JST).strftime('%Y%m%d%H%M')}.zip"
@@ -329,8 +377,9 @@ def cycle(args, integrate=True):
                  "FIGURE_PAIRED_AP_SOURCE.csv","FIGURE_PAIRED_AUROC_SOURCE.csv",
                  "FIGURE_PAIRED_PPV10_SOURCE.csv","FIGURE_PAIRED_PPV20_SOURCE.csv",
                  "HISTORICAL_COMPARISON.csv","REPRODUCTION.md","A_REUSE_MANIFEST.json",
-                 "VERIFIED_REMOTE_INPUTS.json")
+                 "VERIFIED_REMOTE_INPUTS.json","METHODS_RESULTS_EN.md","REPORT_JA.md")
         f={RESULT_PATH/"integrated"/name:folder/name for name in release if (folder/name).is_file()}
+        f.update({RESULT_PATH/"integrated"/p.name:p for p in folder.glob("*.pdf")})
         commit=publish(args.run,"integrated",f)
         tag=tagged_result(args.run,commit)
         put(args.run/"integrated_publication_confirmed.json",{"commit":commit,"tag":tag,"at":stamp()})
@@ -362,7 +411,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command",choices=COMMANDS)
     parser.add_argument("--role",choices=ROLES,required=True)
-    parser.add_argument("--run",type=Path,default=roots().project_runs_dir/EXPERIMENT)
+    parser.add_argument("--run",type=Path,default=roots().project_runs_dir/EXPERIMENT/"all18")
     parser.add_argument("--downloads")
     parser.add_argument("--teacher-python",default=sys.executable)
     parser.add_argument("--plot-python",default=sys.executable)
@@ -370,12 +419,17 @@ def main():
     parser.add_argument("--key",choices=sorted(KEYS))
     parser.add_argument("--legacy-prepared",type=Path,default=roots().project_runs_dir/"full-el-im-20261220-v1/prepared")
     args=parser.parse_args()
-    if args.command in {"release-masks","release-exploratory","import-masks","start","resume","lane","fit","infer"}:
-        need(not (HERE/"EXECUTION_HOLD.md").exists(),
-             "The PanStab mask handoff is on execution hold. See EXECUTION_HOLD.md.")
+    if args.command in {"release-masks","release-exploratory"}:
+        raise ValueError("Those launch authorizations are retired. Use the new campaign release.")
     args.run=args.run.resolve()
     need(args.run.is_relative_to(roots().project_runs_dir),"Keep this experiment under project RUNS")
     args.downloads=downloads(args.downloads)
+    if args.command=="release-campaign":
+        from campaign import release
+        need(args.role=="Z790","The coordinator issues this release")
+        with exclusive(args.run/"locks/campaign_stage.lock"):
+            release(args.run,args.downloads,args.legacy_prepared)
+        return
     if args.command in {"audit","validate-stability","release-masks"}:
         need(args.role=="Z790","Only the designated, licensed Z790 performs predictor work")
         actual=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-Command",
@@ -395,28 +449,19 @@ def main():
             if args.command=="release-masks":
                 print(release_masks(args.run,args.downloads,frozen,report,ids),flush=True)
         return
-    if args.command=="release-exploratory":
-        need(args.role=="Z790", "Only Z790 releases the reviewed masks")
-        actual=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-Command",
-                                         "[Environment]::MachineName"],text=True).strip()
-        need(actual.casefold()=="z790","Wrong physical host for mask release")
-        from validation import release_exploratory
-        from handoff import MASK_NAME, install_transfer
-        with exclusive(args.run/"locks"/"prepare.lock"):
-            receipt=release_exploratory(args.run,args.downloads,args.legacy_prepared)
-            install_transfer(args.run,args.downloads/MASK_NAME,args.legacy_prepared)
-            print(receipt,flush=True)
-        return
     if args.command=="import-masks":
-        from handoff import MASK_NAME, install_transfer
+        from campaign import machine
+        from handoff import install_transfer
+        need(args.role=="Z690-1" and machine().casefold()==args.role.casefold(),"Import on the designated receiver")
         with exclusive(args.run/"locks"/"prepare.lock"):
-            install_transfer(args.run,args.downloads/MASK_NAME,args.legacy_prepared)
+            install_transfer(args.run,args.downloads/CAMPAIGN_ZIP,args.legacy_prepared,campaign=True)
         return
     if args.command=="status" and not (args.run/"launch.json").exists():
         from report import progress
         print(progress(args.run,args.role,args.downloads))
         return
     launch(args.run)
+    need(read(args.run/"GATE_STATUS.json").get("campaign_scope")=="all_18","Use the all-series campaign handoff")
     if args.command=="verify":
         verify(args)
     elif args.command=="smoke":
@@ -441,6 +486,10 @@ def main():
     elif args.command in {"fit","infer"}:
         need(args.gpu in range(len(PLAN["roles"][args.role])) and
              args.key in PLAN["roles"][args.role][args.gpu],"Key outside assigned lane")
+        if args.key==H123:
+            from campaign import launch_old_action
+            need(args.command=="infer","H/123 fit remains in its original run")
+            raise SystemExit(launch_old_action(args.run,"infer",args.gpu))
         from training import fit, infer
         (fit if args.command=="fit" else infer)(args.run,args.key,str(args.gpu))
 
