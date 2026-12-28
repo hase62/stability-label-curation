@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 
 from inputs import SHARED, authenticate_prior, check_mask_members, install_shared, old_lock, positive_rows, verified_sampler
-from protocol import ARMS, HERE, PLAN, digest, execution_gate, git, launch, need, put, read, sha, stamp
+from protocol import ARMS, H123_GATE, HERE, PLAN, digest, execution_gate, git, launch, need, put, read, sha, stamp
 from results import zip_report
 
 MASK_NAME="PanStab_FullEL_Masks.202612281357.zip"
@@ -92,7 +92,7 @@ def check_transfer(extracted, prepared, frozen):
     rows=positive_rows(prepared,frozen["sources"]["bigmhc_v4"])
     ids=read(extracted/"mask_source_ids.json")
     positions=read(extracted/"masks.json")
-    check_mask_members(rows,ids,positions,replay=status["status"]!="EXPLORATORY_RELEASE")
+    check_mask_members(rows,ids,positions,replay=status["status"] not in {"EXPLORATORY_RELEASE", H123_GATE})
     need({a:digest(ids[a]) for a in ARMS}==lock["mask_ids"]==read(extracted/"mask_id_hashes.json"),
          "Mask IDs do not match the input lock")
     need(digest(verified_sampler(prepared,positions))==digest(read(extracted/"sampler.json")),"Sampler verification failed")
@@ -105,6 +105,7 @@ def install_transfer(run, zip_path, prior):
     with tempfile.TemporaryDirectory(prefix="handoff-",dir=run) as temp:
         extracted=Path(temp)
         inspect_zip(zip_path,extracted,MASK_MEMBERS)
+        need(read(extracted/"GATE_STATUS.json")["status"] != H123_GATE, "Use the restricted Z790 launcher for this ZIP")
         lock=check_transfer(extracted,run/"prepared",frozen)
         for name in ("masks.json","mask_id_hashes.json","sampler.json","population_flow.json"):
             dest=run/"prepared"/name

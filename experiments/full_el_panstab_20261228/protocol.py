@@ -25,6 +25,8 @@ SEEDS = (42, 123, 456)
 KEYS = {f"{arm}_{seed}" for arm in ARMS for seed in SEEDS}
 FIT_KEYS = KEYS - set(PLAN["legacy_a"])
 GATE_PASS = {"PASS", "PASS_WITH_EXTRAPOLATION"}
+H123_GATE = "EXPLORATORY_RELEASE_H123_ONLY"
+H123_SCOPE = {"host":"Z790","fits":["H_123"],"transfer_allowed":False}
 COHORTS = {"IMPROVE": (7788, 227, 38, "patient_peptide_component"),
            "Neo": (267, 57, 265, "cluster_id")}
 ROLES = {"Z790": "z790", "Z690-1": "z690_1"}
@@ -147,7 +149,12 @@ def checkpoint_storage():
 def execution_gate(status):
     if status.get("status") in GATE_PASS:
         return
-    need(status.get("status") == "EXPLORATORY_RELEASE"
+    mode = status.get("status")
+    if mode == H123_GATE:
+        need(status.get("execution_scope") == H123_SCOPE
+             and status.get("local_amendment_sha256") == sha(HERE/"Z790_H123_ONLY.md"),
+             "The local exploratory authorization is limited to H/123 on Z790")
+    need(mode in {"EXPLORATORY_RELEASE", H123_GATE}
          and status.get("measured_gate") == "FAIL"
          and status.get("engineering_pass") is True
          and status.get("scope") == EXPERIMENT
@@ -179,7 +186,7 @@ def launch(lockroot):
     execution_gate(status)
     need(launch["implementation_commit"]==status["implementation_commit"], "Gate belongs to another implementation")
     measured = lockroot/"private/GATE_REPORT.json"
-    if status["status"] == "EXPLORATORY_RELEASE" and measured.is_file():
+    if status["status"] in {"EXPLORATORY_RELEASE", H123_GATE} and measured.is_file():
         need(sha(measured)==status["measured_gate_sha256"] and read(measured)["status"]=="FAIL",
              "Local preregistered measured gate differs")
     need(read(lockroot/"inputs.lock.json")["legacy_lock_sha256"]==PLAN["old_lock_sha256"],"Wrong parent")

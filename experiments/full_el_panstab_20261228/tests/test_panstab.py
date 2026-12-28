@@ -140,6 +140,18 @@ class FrozenRecipe(unittest.TestCase):
             with self.assertRaises(ValueError):
                 execution_gate({**status,**invalid})
 
+    def test_h123_local_scope_cannot_expand(self):
+        from protocol import EXPERIMENT, H123_GATE, H123_SCOPE, HERE, checkpoint_storage, execution_gate, sha
+        status = {"status":H123_GATE,"scope":EXPERIMENT,"measured_gate":"FAIL","engineering_pass":True,
+                  "measured_gate_sha256":"a"*64,"validation_zip_sha256":"b"*64,
+                  "amendment_sha256":sha(HERE/"EXPLORATORY_RELEASE.md"),
+                  "local_amendment_sha256":sha(HERE/"Z790_H123_ONLY.md"),"checkpoint_storage":checkpoint_storage(),
+                  "execution_scope":H123_SCOPE}
+        execution_gate(status)
+        for invalid in ({"host":"Z690-1"},{"fits":["H_123","R1_456"]},{"transfer_allowed":True}):
+            with self.assertRaises(ValueError):
+                execution_gate({**status,"execution_scope":{**H123_SCOPE,**invalid}})
+
     def test_weighted_tie_precision_matches_expanded_sample(self):
         import numpy as np
         from results import kernel, ppv, weighted_precision
