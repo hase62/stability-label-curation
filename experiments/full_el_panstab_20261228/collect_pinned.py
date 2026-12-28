@@ -16,6 +16,8 @@ def main() -> None:
     parser.add_argument("--source", type=Path, required=True, help="Frozen experiment directory containing run.py")
     parser.add_argument("command", choices=("postprocess","collect","finalize","start","resume"))
     args, forwarded = parser.parse_known_args()
+    if args.command in {"start","resume"} and PATCH.with_name("EXECUTION_HOLD.md").is_file():
+        parser.error("The PanStab mask handoff is on execution hold. See EXECUTION_HOLD.md.")
     source = args.source.resolve(strict=True)
     if source == PATCH.parent:
         parser.error("Point --source at the checkout named in the mask handoff")

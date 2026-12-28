@@ -370,6 +370,9 @@ def main():
     parser.add_argument("--key",choices=sorted(KEYS))
     parser.add_argument("--legacy-prepared",type=Path,default=roots().project_runs_dir/"full-el-im-20261220-v1/prepared")
     args=parser.parse_args()
+    if args.command in {"release-masks","release-exploratory","import-masks","start","resume","lane","fit","infer"}:
+        need(not (HERE/"EXECUTION_HOLD.md").exists(),
+             "The PanStab mask handoff is on execution hold. See EXECUTION_HOLD.md.")
     args.run=args.run.resolve()
     need(args.run.is_relative_to(roots().project_runs_dir),"Keep this experiment under project RUNS")
     args.downloads=downloads(args.downloads)

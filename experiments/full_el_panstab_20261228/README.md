@@ -1,5 +1,7 @@
 # Pan-specific stability and matched full-length EL deletion
 
+**The December 28 mask handoff is on [execution hold](EXECUTION_HOLD.md).**
+
 The [preregistration](PREREGISTRATION.md) retains its measured validation decision.
 The [exploratory amendment](EXPLORATORY_RELEASE.md) separately governs the current
 execution. The fixed GPU lanes contain 18 new fits. Three
@@ -92,8 +94,8 @@ for training and evaluation. Use `collect_pinned.py` from the separately publish
 operations checkout to attach the corrected GitHub transport. It leaves the archived
 scientific runner, scores and recorded implementation commit intact.
 
-After verifying the handoff and running the GPU smoke check from the pinned source,
-start the lanes and collector together from the operations checkout:
+After an authorized release supersedes the hold, verify the handoff and run the GPU
+smoke check from the pinned source. The operations launcher supports the following form:
 
 ```bash
 python collect_pinned.py --source <pinned_checkout>/experiments/full_el_panstab_20261228 \
