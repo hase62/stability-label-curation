@@ -144,6 +144,7 @@ def launch(lockroot):
     where = lockroot/"launch.json"
     if not where.is_file():
         where = HERE/"launch.json"
+    need(where.is_file(), "No verified passing launch handoff. Check the private measured gate before starting.")
     launch = read(where)
     need(launch["experiment"]==EXPERIMENT and launch["status"]=="FROZEN", "No frozen launch")
     need(launch["plan_sha256"]==sha(HERE/"plan.json"), "Plan differs")

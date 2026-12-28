@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
-import csv
+import itertools
 import os
 from pathlib import Path
 import re
@@ -13,7 +13,7 @@ from protocol import digest, need, put, read, sha, text
 from stability_label_curation.bigmhc_v4_audit import canonical_hla
 
 REQUIRED = ("pos", "hla", "peptide", "identity", "pred", "thalf(h)", "%rank_stab")
-AFFINITY = {"1-log50k","aff(nm)","%rank_aff","combined","combined_%rank"}
+HEADERS = {REQUIRED, (*REQUIRED,"bindlevel"), (*REQUIRED,"exp_stab","bindlevel")}
 
 
 def parse_stability(output, allele, peptides):
@@ -32,7 +32,7 @@ def parse_stability(output, allele, peptides):
             continue
         names=[f.lower() for f in cols]
         if names[0]=="pos":
-            need(tuple(names)==REQUIRED or tuple(names)==(*REQUIRED,"bindlevel"),
+            need(tuple(names) in HEADERS,
                  "Unexpected output columns or affinity output")
             header=True
             continue
@@ -52,7 +52,7 @@ def parse_stability(output, allele, peptides):
     need(header and set(values)==expected,"Missing stability-only header or peptide scores")
     ordered=sorted(values.values())
     highest=Decimal("-1")
-    for hours,group in __import__("itertools").groupby(ordered,key=lambda x:x[0]):
+    for _,group in itertools.groupby(ordered,key=lambda x:x[0]):
         by_hours=[p for _,p in group]
         need(min(by_hours)>=highest,"Stability output orientation inconsistent across displayed Thalf bins")
         highest=max(by_hours)
@@ -60,7 +60,7 @@ def parse_stability(output, allele, peptides):
 
 
 def command(spec, input_file, allele, length):
-    values={"input":str(input_file),"allele":allele,"length":str(length)}
+    values={"input":str(input_file),"allele":allele.replace("*",""),"length":str(length)}
     args=[t.format_map(values) for t in spec["argv"]]
     need(str(input_file) in args,"Peptide input must be a separate command argument")
     return [spec["executable"], *args]
@@ -81,6 +81,10 @@ def score_batches(run,pairs,spec,software_root):
     for allele,pep in pairs:
         by_allele[allele,len(pep)].add(pep)
     cache=run/"private"/"predictor_batches"
+    tmp=run/"private"/"predictor_tmp"
+    tmp.mkdir(parents=True,exist_ok=True)
+    env={**os.environ,"TMPDIR":str(tmp),"NMHOME":str(exe.parents[2]),
+         "NETMHCstabpan":str(exe.parents[1])}
     all_values={}
     for (allele,length),unique in sorted(by_allele.items()):
         peptides=sorted(unique)
@@ -99,7 +103,7 @@ def score_batches(run,pairs,spec,software_root):
                      and infile.read_text()==input_bytes,"Invalid cached prediction batch")
             else:
                 text(infile,input_bytes)
-                p=subprocess.run(command(spec,infile,allele,length),cwd=exe.parent,text=True,
+                p=subprocess.run(command(spec,infile,allele,length),cwd=exe.parent,env=env,text=True,
                                  capture_output=True,check=True,timeout=1800)
                 text(out/"stderr.txt",p.stderr)
                 text(stdout,p.stdout)

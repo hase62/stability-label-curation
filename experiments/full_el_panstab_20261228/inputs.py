@@ -167,14 +167,12 @@ def verified_sampler(prepared, positions):
         need(all(0<=i<len(el) and el[i]["y"]==1 for i in indices),"Mask is not a valid positive subset")
         keep[indices]=False
         subset=el[keep]
-        expectation[arm]=calc(subset,lens[subset["pep"]],"EL")
+        expectation[arm]={str(k):v for k,v in calc(subset,lens[subset["pep"]],"EL").items()}
     need(all(expectation[a]==expectation["H"] for a in ARMS[1:]),"H/R training budgets differ")
     need(sum(x["rows"] for x in expectation["H"].values())==13767245 and
          sum(x["negative"] for x in expectation["H"].values())==13557099 and
          sum(x["positive"] for x in expectation["H"].values())==210146,"Matched mask counts differ")
-    need(expectation["A"]==read(OLD/"inputs.lock.json")["sampler_A"] if "sampler_A" in old_lock() else True,
-         "A sampler expectation differs")
-    expectation["IM"]=calc(im,lens[im["pep"]],"IM")
+    expectation["IM"]={str(k):v for k,v in calc(im,lens[im["pep"]],"IM").items()}
     return expectation
 
 
@@ -186,7 +184,8 @@ def derive_masks(run, rows, scores, prior):
     out=run/"prepared"
     sampler=verified_sampler(out,positions)
     old=read(prior/"sampler.json")
-    need(sampler["A"]==old["A"] and sampler["IM"]==old["IM"],"A or IM sampler changed")
+    need(digest(sampler["A"])==digest(old["A"]) and digest(sampler["IM"])==digest(old["IM"]),
+         "A or IM sampler changed")
     overlaps={a:len(set(p)&set(read(prior/"masks.json")[a])) for a,p in positions.items()}
     put(out/"masks.json",positions)
     put(out/"mask_id_hashes.json",{a:digest(seq) for a,seq in ids.items()})

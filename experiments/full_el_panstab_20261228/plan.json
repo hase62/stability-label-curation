@@ -85,7 +85,7 @@
     "min_unique_per_group": 30,
     "min_strata_per_group": 2,
     "min_macro_spearman": 0.2,
-    "reverse_support": "adequate secondary or length-specific group macro <= -0.20",
+    "reverse_support": -0.2,
     "rank_value": "stability-only Thalf(h), ascending; source_row_id for ties",
     "known_hla": "canonical HLA in published DTU table; name match alone does not prove sampling in every fit"
   },

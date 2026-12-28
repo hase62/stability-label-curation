@@ -1,5 +1,7 @@
 from decimal import Decimal
 from pathlib import Path
+import tempfile
+import zipfile
 import sys
 import unittest
 
@@ -8,6 +10,7 @@ from protocol import PLAN, validate_plan
 from gate import Exposures, spearman, gate_report
 from inputs import select_masks
 from predictor import parse_stability
+from handoff import inspect_zip
 
 HLA="HLA-A*02:01"
 FIXTURE="""# NetMHCstabpan version 1.0
@@ -52,6 +55,61 @@ class FrozenRecipe(unittest.TestCase):
                           FIXTURE+FIXTURE.splitlines()[-1]+"\n"):
             with self.assertRaises(ValueError):
                 parse_stability(malformed,HLA,keys)
+
+    def test_official_optional_experimental_column(self):
+        official=FIXTURE.replace("Stab BindLevel","Stab Exp_stab BindLevel")
+        self.assertEqual(len(parse_stability(official,HLA,["AAAAAAAA","AAAAAAAL"])),2)
+
+    def test_primary_shortfall_and_independence(self):
+        p=[]; scores={}
+        for allele,length,size in [(HLA,9,16),("HLA-A*03:01",9,13),(HLA,10,16),("HLA-A*03:01",11,16)]:
+            for i in range(size):
+                pep="A"*(length-2)+f"{i:02}"
+                p.append({"hla":allele,"peptide":pep,"assay":"SPA","temperature_C":"37","measured_hours":str(i+1)})
+                scores[allele,pep]=Decimal(i)
+        report,_=gate_report(p,scores,False,set(),True)
+        self.assertEqual(report["status"],"FAIL")
+        self.assertEqual(report["primary_groups"]["AB_9"]["n"],29)
+        self.assertEqual(report["primary_groups"]["AB_non9"]["n"],32)
+        self.assertIn("Training-source independence could not be established",report["reasons"])
+        p.append({"hla":"HLA-A*03:01","peptide":"AAAAAAA13","assay":"SPA","temperature_C":"37","measured_hours":"14"})
+        scores["HLA-A*03:01","AAAAAAA13"]=Decimal(13)
+        report,_=gate_report(p,scores,True,set(),True)
+        self.assertEqual(report["status"],"PASS_WITH_EXTRAPOLATION")
+
+    def test_private_zip_rejects_traversal(self):
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/"evil.zip"
+            with zipfile.ZipFile(path,"w") as arch:
+                arch.writestr("../other",b"unsafe")
+                arch.writestr("SHA256SUMS.txt","")
+            with self.assertRaisesRegex(ValueError,"Unsafe ZIP member"):
+                inspect_zip(path,Path(root)/"out")
+
+    def test_full_integration_and_partial_refusal(self):
+        import numpy as np
+        from protocol import ARMS, KEYS, rows
+        from results import STRATA, integrated
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory)
+            (base/"prepared").mkdir()
+            for name in ("population_by_stratum.csv","population_flow.json","sampler.json"):
+                (base/"prepared"/name).write_text("fixture")
+            packets={}
+            for key in KEYS:
+                arm, _=key.split("_")
+                metric=.1+.01*ARMS.index(arm)
+                points={tag:{"AP":metric,"AUROC":.5,"PPV10":metric,"PPV20":metric+.01} for tag in STRATA}
+                draws={tag:np.array([[metric,.5],[metric+.01,.5],[np.nan,np.nan]]) for tag in STRATA}
+                packets[key]=(points,draws,{tag:{2:"no_positive"} for tag in STRATA},
+                              {"epochs":{"IM":[{"steps":1}],"EL":[{"steps":2}]}})
+            with self.assertRaisesRegex(ValueError,"21 authenticated"):
+                integrated(base,{k:v for k,v in packets.items() if k!="A_42"},{},"fixture")
+            folder=integrated(base,packets,{},"fixture")
+            self.assertEqual(len(rows(folder/"ABSOLUTE_METRICS.csv")),84)
+            self.assertEqual(len(rows(folder/"PAIRED_BOOTSTRAP.csv")),24)
+            self.assertTrue(all(r["invalid_draws"]=="1" for r in rows(folder/"PAIRED_BOOTSTRAP.csv")))
+            self.assertEqual(len(rows(folder/"TOPK_DESCRIPTIVE.csv")),96)
 
     def test_strata_and_random_replay(self):
         fixture=[]
