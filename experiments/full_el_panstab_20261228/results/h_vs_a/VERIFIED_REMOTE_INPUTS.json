@@ -1,0 +1,26 @@
+{
+  "conditions": 24,
+  "historical_A_precision_draws": {
+    "A_123": "2ae70231859de16b7e07508ce20c66a16565788be3763d5e8566590d4a570994",
+    "A_42": "2c621c5f9bbbf6566c0b23ac72fedd394442851d9f5d67c7b585ea52ef748e5d",
+    "A_456": "3f9065ee582c35bbca8029daf719ad59ec15118a3d36e7835416460487b581ca"
+  },
+  "keys": [
+    "A_123",
+    "A_42",
+    "A_456",
+    "H_123",
+    "H_42",
+    "H_456"
+  ],
+  "main_commit": "3412c47169fe12ca9e98861902f696eb4355ec76",
+  "receipt_digests": {
+    "A_123": "d9ba59458a03685aac8f379dcd0ffa41e4b332cee6b02127318319fbf5668593",
+    "A_42": "aa5b322dcd844b0535d1ed2d03c22a886287870154491a673cb9c1d644b44ad4",
+    "A_456": "61bc0aa29cb65ff531e9ec57e1877ad3a6340295244f0bfabbd579f0b8676302",
+    "H_123": "be0538c4c2609c6e7484da5cf041c6b776548cc216b3a6250dcbfb897abff96a",
+    "H_42": "dde2e2872d21d71e15376c6852f8c23717c71ddf26a720a77294f3525dba96b2",
+    "H_456": "1848c5a57edebdbe0060f804ebcc01c73d9badfe5bbc39bdb9ee2d8cd925ef34"
+  },
+  "rejected": {}
+}
