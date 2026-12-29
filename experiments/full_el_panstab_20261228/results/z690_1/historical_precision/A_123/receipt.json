@@ -1,0 +1,24 @@
+{
+  "draw_metrics_sha256": "f269b20a0e8b8a6600d7e3f44e536d4d54170f537ee6d620695036c9e8ad8349",
+  "experiment": "full-el-panstab-20261228-v1",
+  "key": "A_123",
+  "points": {
+    "EL20_IMPROVE": {
+      "PPV10": 0.2,
+      "PPV20": 0.15
+    },
+    "EL20_Neo": {
+      "PPV10": 0.2,
+      "PPV20": 0.3
+    },
+    "IM30_IMPROVE": {
+      "PPV10": 0.0,
+      "PPV20": 0.0
+    },
+    "IM30_Neo": {
+      "PPV10": 0.5,
+      "PPV20": 0.3
+    }
+  },
+  "source_receipt": "d9ba59458a03685aac8f379dcd0ffa41e4b332cee6b02127318319fbf5668593"
+}
