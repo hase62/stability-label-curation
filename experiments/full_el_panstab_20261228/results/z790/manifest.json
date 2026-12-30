@@ -2,7 +2,8 @@
   "experiment": "full-el-panstab-20261228-v1",
   "implementation": "e278889904fa73ef44a7bf007ed7a883b8c7d5f3",
   "keys": {
-    "H_123": "89505b36c9ad06165dfa73850bee0fb15920082c538787260d39134e5808773c"
+    "H_123": "89505b36c9ad06165dfa73850bee0fb15920082c538787260d39134e5808773c",
+    "R1_456": "abc7250d55fa0dcd357a780bcf66e9b0a57d0b98471cc25a08687df0bdb087b9"
   },
   "role": "Z790"
 }
