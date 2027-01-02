@@ -1,0 +1,29 @@
+scope,check,count,status,detail
+frozen_267,row_locator,0,PASS,Mismatch count
+frozen_267,source_peptide,0,PASS,Mismatch count
+frozen_267,HLA_normalization,0,PASS,Mismatch count
+frozen_267,label,0,PASS,Mismatch count
+frozen_267,peptide_component,0,PASS,Mismatch count
+selection_flow,unfiltered_source,937,VERIFIED,198 positive
+selection_flow,invalid_or_non_ninemer,656,VERIFIED,140 positives excluded; 281 remain (58 positive)
+selection_flow,unsupported_or_ambiguous_HLA,0,VERIFIED,0 positives excluded; 281 remain (58 positive)
+selection_flow,EL_training_peptide_overlap,8,VERIFIED,0 positives excluded; 273 remain (58 positive)
+selection_flow,IM_training_peptide_overlap,6,VERIFIED,1 positives excluded; 267 remain (57 positive)
+selection_flow,outcome_quality_exclusions,0,VERIFIED,No outcome exclusion in authenticated primary
+frozen_267,exact_full_IM_peptide_overlap,0,VERIFIED,"Compared with actual 6,122-row full-length IM fit"
+source_937,peptide_repeated_groups,14,OBSERVED,Not independent assay counts
+source_937,peptide_mixed_label_groups,5,OBSERVED,Different HLA or assay contexts can produce mixed labels
+source_937,peptide_HLA_repeated_groups,0,OBSERVED,Not independent assay counts
+source_937,peptide_HLA_mixed_label_groups,0,OBSERVED,Same peptide-HLA mixed labels require source-context review
+length_9_281,peptide_repeated_groups,4,OBSERVED,Not independent assay counts
+length_9_281,peptide_mixed_label_groups,1,OBSERVED,Different HLA or assay contexts can produce mixed labels
+length_9_281,peptide_HLA_repeated_groups,0,OBSERVED,Not independent assay counts
+length_9_281,peptide_HLA_mixed_label_groups,0,OBSERVED,Same peptide-HLA mixed labels require source-context review
+frozen_267,peptide_repeated_groups,2,OBSERVED,Not independent assay counts
+frozen_267,peptide_mixed_label_groups,0,OBSERVED,Different HLA or assay contexts can produce mixed labels
+frozen_267,peptide_HLA_repeated_groups,0,OBSERVED,Not independent assay counts
+frozen_267,peptide_HLA_mixed_label_groups,0,OBSERVED,Same peptide-HLA mixed labels require source-context review
+MANAFEST_pair_candidates_frozen_267,exact_pair,222,CANDIDATE,Pair match alone cannot establish original assay or patient
+MANAFEST_pair_candidates_frozen_267,unambiguous_label_agreement,222,CANDIDATE,Pair match alone cannot establish original assay or patient
+MANAFEST_pair_candidates_frozen_267,label_disagreement_candidate,0,CANDIDATE,Pair match alone cannot establish original assay or patient
+MANAFEST_pair_candidates_frozen_267,ambiguous_reference_labels,0,CANDIDATE,Pair match alone cannot establish original assay or patient

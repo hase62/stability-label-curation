@@ -1,0 +1,76 @@
+subset,predictor_column,n,positive,score_kind,better,AP,AUROC
+source_937,NetMHCpan-4.1_Scores,937,198,released raw predictor score,higher,0.24395713344635944,0.5560168669099657
+source_937,NetMHCpan-4.1_Ranks,937,198,percentile_rank,lower,0.23033671464028482,0.5343147305258266
+source_937,MHCflurry-2.0_Scores,937,198,released raw predictor score,higher,0.21350591914576003,0.4912385013873512
+source_937,MHCflurry-2.0_Ranks,937,198,percentile_rank,lower,0.2129992664401522,0.49121116441820095
+source_937,MHCnuggets-2.4.0,937,198,normalized BA/EL-derived score,higher,0.24252136740376604,0.5832513224258826
+source_937,MixMHCpred-2.1_Scores,937,198,released raw predictor score,higher,0.2293068179194452,0.5324797364716174
+source_937,MixMHCpred-2.1_Ranks,937,198,percentile_rank,lower,0.22464855329427164,0.5336654775085087
+source_937,MixMHCpred-2.2_Scores,937,198,released raw predictor score,higher,0.2429150137004492,0.5488511638714616
+source_937,MixMHCpred-2.2_Ranks,937,198,percentile_rank,lower,0.24161653172634873,0.5604215360642966
+source_937,PRIME-1.0_Scores,937,198,released raw predictor score,higher,0.2123566054755244,0.5112252429573133
+source_937,PRIME-1.0_Ranks,937,198,percentile_rank,lower,0.2146932242087143,0.5155444840830498
+source_937,PRIME-2.0_Scores,937,198,released raw predictor score,higher,0.24169946969074135,0.543561460340892
+source_937,PRIME-2.0_Ranks,937,198,percentile_rank,lower,0.24315625944998326,0.5527261792485068
+source_937,TransPHLA,937,198,pre-softmax output,higher,0.2178491965586666,0.5032975219037465
+source_937,HLAthena_Scores,937,198,released raw predictor score,higher,0.23186839722047511,0.5346154371864791
+source_937,HLAthena_Ranks,937,198,percentile_rank,lower,0.2444539086068579,0.5507476661062588
+source_937,BigMHC_Ablation_Canonical_LSTM_EL,937,198,BigMHC probability-derived score,higher,0.23935381221211866,0.5205232295895355
+source_937,BigMHC_Ablation_Canonical_LSTM_IM,937,198,BigMHC probability-derived score,higher,0.30794108182675184,0.5357430871639262
+source_937,BigMHC_Ablation_Canonical_LSTM_ELIM,937,198,BigMHC probability-derived score,higher,0.30254599120975717,0.5641325296264403
+source_937,BigMHC_Ablation_Wide_LSTM_EL,937,198,BigMHC probability-derived score,higher,0.2396833537665257,0.532469485108186
+source_937,BigMHC_Ablation_Wide_LSTM_IM,937,198,BigMHC probability-derived score,higher,0.3094375965366707,0.5387843249818892
+source_937,BigMHC_Ablation_Wide_LSTM_ELIM,937,198,BigMHC probability-derived score,higher,0.30481877091399245,0.597394786839983
+source_937,BigMHC_EL,937,198,BigMHC probability-derived score,higher,0.24012116025197497,0.5257855961509548
+source_937,BigMHC_IM,937,198,BigMHC probability-derived score,higher,0.31529608281973687,0.5347042823362174
+source_937,BigMHC_ELIM,937,198,BigMHC probability-derived score,higher,0.3247647146327567,0.5739259988245103
+length_9_281,NetMHCpan-4.1_Scores,281,58,released raw predictor score,higher,0.2324579010330151,0.5353718880470079
+length_9_281,NetMHCpan-4.1_Ranks,281,58,percentile_rank,lower,0.21382475326312406,0.4965594556981599
+length_9_281,MHCflurry-2.0_Scores,281,58,released raw predictor score,higher,0.20452424848292292,0.48561929797433123
+length_9_281,MHCflurry-2.0_Ranks,281,58,percentile_rank,lower,0.2025527729489572,0.4855033245708984
+length_9_281,MHCnuggets-2.4.0,281,58,normalized BA/EL-derived score,higher,0.22615180596039575,0.5496752744703881
+length_9_281,MixMHCpred-2.1_Scores,281,58,released raw predictor score,higher,0.2336294208212829,0.5443018401113344
+length_9_281,MixMHCpred-2.1_Ranks,281,58,percentile_rank,lower,0.2161880003469057,0.5399721663831761
+length_9_281,MixMHCpred-2.2_Scores,281,58,released raw predictor score,higher,0.236557969026301,0.5241997835163136
+length_9_281,MixMHCpred-2.2_Ranks,281,58,percentile_rank,lower,0.23130129765157628,0.5306942941085511
+length_9_281,PRIME-1.0_Scores,281,58,released raw predictor score,higher,0.1990131179022589,0.4900262873047781
+length_9_281,PRIME-1.0_Ranks,281,58,percentile_rank,lower,0.20094427839774837,0.5039430957167156
+length_9_281,PRIME-2.0_Scores,281,58,released raw predictor score,higher,0.24595137256391034,0.5103602907066646
+length_9_281,PRIME-2.0_Ranks,281,58,percentile_rank,lower,0.237311173790579,0.5253208597494975
+length_9_281,TransPHLA,281,58,pre-softmax output,higher,0.2105638316574654,0.4914179681459719
+length_9_281,HLAthena_Scores,281,58,released raw predictor score,higher,0.2259594628954077,0.5331683933817845
+length_9_281,HLAthena_Ranks,281,58,percentile_rank,lower,0.23167490768293691,0.5395082727694449
+length_9_281,BigMHC_Ablation_Canonical_LSTM_EL,281,58,BigMHC probability-derived score,higher,0.20939637632581148,0.4904128653162208
+length_9_281,BigMHC_Ablation_Canonical_LSTM_IM,281,58,BigMHC probability-derived score,higher,0.25720411214828776,0.5010051028297511
+length_9_281,BigMHC_Ablation_Canonical_LSTM_ELIM,281,58,BigMHC probability-derived score,higher,0.24085660554772184,0.4994587907839802
+length_9_281,BigMHC_Ablation_Wide_LSTM_EL,281,58,BigMHC probability-derived score,higher,0.2224838393241541,0.5252822019483532
+length_9_281,BigMHC_Ablation_Wide_LSTM_IM,281,58,BigMHC probability-derived score,higher,0.24965403986369694,0.510128343899799
+length_9_281,BigMHC_Ablation_Wide_LSTM_ELIM,281,58,BigMHC probability-derived score,higher,0.2568217323309314,0.5578320705118293
+length_9_281,BigMHC_EL,281,58,BigMHC probability-derived score,higher,0.21432113112342532,0.5170867481057677
+length_9_281,BigMHC_IM,281,58,BigMHC probability-derived score,higher,0.23685013060718096,0.5218803154476573
+length_9_281,BigMHC_ELIM,281,58,BigMHC probability-derived score,higher,0.24117282427728332,0.5418277408381011
+frozen_267,NetMHCpan-4.1_Scores,267,57,released raw predictor score,higher,0.23327829531726543,0.516750208855472
+frozen_267,NetMHCpan-4.1_Ranks,267,57,percentile_rank,lower,0.2148841249055284,0.47581453634085213
+frozen_267,MHCflurry-2.0_Scores,267,57,released raw predictor score,higher,0.20590909911278546,0.46791979949874685
+frozen_267,MHCflurry-2.0_Ranks,267,57,percentile_rank,lower,0.2039133659842595,0.4678362573099415
+frozen_267,MHCnuggets-2.4.0,267,57,normalized BA/EL-derived score,higher,0.22661696815953286,0.5325396825396825
+frozen_267,MixMHCpred-2.1_Scores,267,57,released raw predictor score,higher,0.2326311644055292,0.5202172096908939
+frozen_267,MixMHCpred-2.1_Ranks,267,57,percentile_rank,lower,0.2149304562613433,0.5159983291562239
+frozen_267,MixMHCpred-2.2_Scores,267,57,released raw predictor score,higher,0.23796711323402894,0.5014202172096909
+frozen_267,MixMHCpred-2.2_Ranks,267,57,percentile_rank,lower,0.23205777785055687,0.5079365079365079
+frozen_267,PRIME-1.0_Scores,267,57,released raw predictor score,higher,0.19791698746079284,0.46286549707602337
+frozen_267,PRIME-1.0_Ranks,267,57,percentile_rank,lower,0.1995241624959122,0.47736006683375104
+frozen_267,PRIME-2.0_Scores,267,57,released raw predictor score,higher,0.24716700498860936,0.48830409356725146
+frozen_267,PRIME-2.0_Ranks,267,57,percentile_rank,lower,0.23851040275372182,0.503842940685046
+frozen_267,TransPHLA,267,57,pre-softmax output,higher,0.21030776465339607,0.46750208855472014
+frozen_267,HLAthena_Scores,267,57,released raw predictor score,higher,0.2253742090202879,0.5119465329991646
+frozen_267,HLAthena_Ranks,267,57,percentile_rank,lower,0.23106520009259907,0.5177944862155388
+frozen_267,BigMHC_Ablation_Canonical_LSTM_EL,267,57,BigMHC probability-derived score,higher,0.20963820997776247,0.4690893901420217
+frozen_267,BigMHC_Ablation_Canonical_LSTM_IM,267,57,BigMHC probability-derived score,higher,0.2614289878873966,0.4944026733500418
+frozen_267,BigMHC_Ablation_Canonical_LSTM_ELIM,267,57,BigMHC probability-derived score,higher,0.24397591267080326,0.489390142021721
+frozen_267,BigMHC_Ablation_Wide_LSTM_EL,267,57,BigMHC probability-derived score,higher,0.22356791398449138,0.5055973266499583
+frozen_267,BigMHC_Ablation_Wide_LSTM_IM,267,57,BigMHC probability-derived score,higher,0.25436882151675916,0.5045112781954887
+frozen_267,BigMHC_Ablation_Wide_LSTM_ELIM,267,57,BigMHC probability-derived score,higher,0.25978421255059186,0.5476190476190477
+frozen_267,BigMHC_EL,267,57,BigMHC probability-derived score,higher,0.21678259361697083,0.5010025062656641
+frozen_267,BigMHC_IM,267,57,BigMHC probability-derived score,higher,0.24018633952161597,0.5137844611528822
+frozen_267,BigMHC_ELIM,267,57,BigMHC probability-derived score,higher,0.24326185441970713,0.5302422723475355

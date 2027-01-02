@@ -1,0 +1,17 @@
+population,metric,observations,total,fraction,interpretation
+source_937,No verifiable source match,681,937,0.7267876200640342,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+source_937,exact_pair_source_candidate,256,937,0.27321237993596587,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+source_937,candidate_study_annotation,256,937,0.27321237993596587,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+source_937,candidate_patient_sample_annotation,33,937,0.035218783351120594,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+source_937,candidate_assay_modality,247,937,0.26360725720384204,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+source_937,verified_original_study_row_crosswalk,0,937,0,Original release has no source identifier or patient/assay/gene/WT anchor; peptide-HLA agreement alone is insufficient
+source_937,verified_original_patient_specimen_crosswalk,0,937,0,Original release has no source identifier or patient/assay/gene/WT anchor; peptide-HLA agreement alone is insufficient
+source_937,verified_unique_original_assay_crosswalk,0,937,0,Original release has no source identifier or patient/assay/gene/WT anchor; peptide-HLA agreement alone is insufficient
+frozen_primary_267,exact_pair_source_candidate,249,267,0.9325842696629213,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+frozen_primary_267,candidate_study_annotation,249,267,0.9325842696629213,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+frozen_primary_267,candidate_patient_sample_annotation,27,267,0.10112359550561797,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+frozen_primary_267,candidate_assay_modality,240,267,0.898876404494382,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+frozen_primary_267,No verifiable source match,18,267,0.06741573033707865,candidate identity/source annotation among checked public tables; NOT verified original patient/assay correspondence
+frozen_primary_267,verified_original_study_row_crosswalk,0,267,0,Original release has no source identifier or patient/assay/gene/WT anchor; peptide-HLA agreement alone is insufficient
+frozen_primary_267,verified_original_patient_specimen_crosswalk,0,267,0,Original release has no source identifier or patient/assay/gene/WT anchor; peptide-HLA agreement alone is insufficient
+frozen_primary_267,verified_unique_original_assay_crosswalk,0,267,0,Original release has no source identifier or patient/assay/gene/WT anchor; peptide-HLA agreement alone is insufficient
